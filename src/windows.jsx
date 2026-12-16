@@ -151,12 +151,12 @@ function Login({ cloud, done, back }) {
     {step === 'mail' ? <><label htmlFor="mail">إيميلك</label>
       <input key="mail" ref={box} id="mail" type="email" dir="ltr" autoComplete="email" inputMode="email" maxLength="200" value={mail} aria-invalid={!!bad} aria-describedby="loginbad loginhint" onChange={e => { setMail(e.target.value); setBad(''); }} />
       <p className="bad" id="loginbad" role="alert">{bad}</p>
-      <p id="loginhint">نرسل لك رمز تدخل فيه، بدون كلمة سر. نحفظ إيميلك وخطتك وأيامك بس، وتقدر تحذفها متى ما تبي.</p></>
+      <p id="loginhint">نرسل لك رسالة تدخل منها، بدون كلمة سر. نحفظ إيميلك وخطتك وأيامك بس، وتقدر تحذفها متى ما تبي.</p></>
     : <><label htmlFor="code">الرمز اللي وصلك على <bdi>{mail.trim()}</bdi></label>
       <input key="code" ref={box} id="code" className="code" type="text" dir="ltr" autoComplete="one-time-code" inputMode="numeric" value={code} aria-invalid={!!bad} aria-describedby="loginbad loginhint" onChange={e => { setCode(digits(e.target.value).slice(0, 10)); setBad(''); }} />
       <p className="bad" id="loginbad" role="alert">{bad}</p>
-      <p id="loginhint">ما وصلك؟ شف البريد غير المرغوب فيه. <button type="button" className="textlink" disabled={left > 0 || busy} onClick={send}>{left > 0 ? `أرسل رمز جديد بعد ${left} ثانية` : 'أرسل رمز جديد'}</button></p></>}
-    <div className="stack"><button type="submit" className="primary press" aria-disabled={busy}>{busy ? 'لحظة...' : step === 'mail' ? 'أرسل لي الرمز' : 'دخول'}</button>
+      <p id="loginhint">لو الرسالة فيها رابط، افتحه من نفس المتصفح وبتدخل على طول. ما وصلتك؟ شف البريد غير المرغوب فيه. <button type="button" className="textlink" disabled={left > 0 || busy} onClick={send}>{left > 0 ? `أرسل رسالة جديدة بعد ${left} ثانية` : 'أرسل رسالة جديدة'}</button></p></>}
+    <div className="stack"><button type="submit" className="primary press" aria-disabled={busy}>{busy ? 'لحظة...' : step === 'mail' ? 'أرسل لي الرسالة' : 'دخول'}</button>
       <button type="button" className="quiet press" onClick={step === 'mail' ? back : () => { setStep('mail'); setBad(''); setCode(''); }}>{step === 'mail' ? 'رجوع' : 'غيّر الإيميل'}</button></div>
   </form>;
 }
