@@ -225,7 +225,7 @@ export function Faq() {
 export function Foot() {
   return <footer className="foot">
     <i className="knot" data-k="go" data-n="end" />
-    <Rise as="p" className="promise">بياناتك محفوظة في جهازك فقط، وما ينرسل شي لأي مكان</Rise>
+    <Rise as="p" className="promise">بياناتك محفوظة في جهازك، وما ننقلها إلا لو سجلت دخول عشان تحفظها في حسابك</Rise>
     <Rise as="p">أداة دعم سلوكي مبنية على معلومات منظمة الصحة العالمية وهيئة الصحة البريطانية، ولا تغني عن الطبيب أو عيادة الإقلاع عن التدخين</Rise>
     <Rise as="p" className="by"><span>تصميم: عبدالله الخنبشي</span><i aria-hidden="true"> | </i><span>فكرة وإشراف: عبدالإله جبريل</span></Rise>
     <Land />

@@ -78,3 +78,29 @@ test('test mode: ten days, and the real data comes back', () => {
   assert.deepEqual(L.undemo({ ...d, theme: 'light' }), { ...mine, theme: 'light' }); assert.deepEqual(L.real(d), mine); assert.deepEqual(L.clean(d), d);
 });
 test('calculator', () => assert.deepEqual(L.sums(25, 3), { month: 750, year: 9125, span: 27375 }));
+
+/* ---------- the copy in the account ---------- */
+import { decide, digits, merge, pack, put } from './cloud.js';
+const { demo, fresh, makePlan } = L;
+const planned = (o = {}) => ({ ...fresh(), plan: makePlan(null, { method: 'now', days: 14, pace: 'steady', reasons: ['health'], start: 1.8e12 }, { habit: 'cig', daily: 25 }, 1.8e12), ...o });
+const base = s => JSON.stringify(pack(s));
+test('account: the order of keys and the look do not count as a change', () => {
+  const a = planned({ marks: { '2027-01-16': 'ok', '2027-01-15': 'slip' } }), b = planned({ marks: { '2027-01-15': 'slip', '2027-01-16': 'ok' }, theme: 'light', sound: true });
+  assert.equal(decide(null, a, b), 'same');
+});
+test('account: first sign-in never throws a plan away silently', () => {
+  assert.equal(decide(null, planned(), fresh()), 'push'); assert.equal(decide(null, fresh(), planned()), 'take');
+  const other = planned(); other.plan = { ...other.plan, start: 1.81e12 }; assert.equal(decide(null, planned(), other), 'ask');
+  assert.equal(decide(null, planned({ wins: 1 }), planned({ wins: 4 })), 'merge');
+});
+test('account: later, the side that changed wins, and both changes are joined', () => {
+  const old = planned(), here = planned({ marks: { '2027-01-15': 'ok' } }), there = planned({ marks: { '2027-01-16': 'ok' }, wins: 2 });
+  assert.equal(decide(base(old), here, old), 'push'); assert.equal(decide(base(old), old, there), 'take'); assert.equal(decide(base(old), here, there), 'merge');
+  const m = merge(here, there); assert.deepEqual(Object.keys(m.marks), ['2027-01-15', '2027-01-16']); assert.equal(m.wins, 2);
+  assert.equal(decide(base(old), fresh(), there), 'ask');
+});
+test('account: the trial mode stays on and its pretend days never travel', () => {
+  const s = demo(planned({ wins: 3 }), 1.81e12); assert.equal(pack(s).wins, 3);
+  const n = put(s, planned({ wins: 9 })); assert.equal(n.wins, 7); assert.equal(n.backup.wins, 9);
+});
+test('account: codes typed with Arabic digits work', () => assert.equal(digits('٤٨٢ ١٩٣'), '482193'));

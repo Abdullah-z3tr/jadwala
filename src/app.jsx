@@ -8,6 +8,7 @@ import { Strip } from './sketch.jsx';
 import { calm } from './ui.jsx';
 import { createThread } from './thread.js';
 import { sound } from './sound.js';
+import { useCloud } from './cloud.js';
 import { DAY, KEY, addDays, clean, dayKey, daysBetween, demo, fresh, hasPath, makePlan, stageNow, undemo } from './logic.js';
 
 const read = () => { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return fresh(); } };
@@ -63,6 +64,7 @@ function App() {
   const mark = (k, v) => { patch(o => { const m = { ...o.marks }; if (v) m[k] = v; else delete m[k]; return { marks: m }; }); sound.play(v === 'ok' ? 'stamp' : 'tap'); if (v === 'ok' && k === today) thread.current.hop(); };
   const endDemo = () => { setS(v => undemo(v)); };
   const nod = useCallback(() => thread.current && thread.current.hop(14), []);
+  const cloud = useCloud(s, setS, say);
   const bag = { s, now, habit, patch, open };
 
   return <>
@@ -86,7 +88,7 @@ function App() {
     <div id="toast" role="status" data-on={note ? 1 : 0}>{note}</div>
     {win === 'start' && <StartWindow s={s} patch={patch} finish={finish} close={close} closing={closing} />}
     {win === 'crave' && p && <CravingWindow plan={p} win={() => { patch(v => ({ wins: v.wins + 1 })); sound.play('win'); }} close={close} closing={closing} />}
-    {win === 'settings' && <SettingsWindow s={s} patch={patch} toggleDemo={() => { const was = !!s.backup; setNow(Date.now()); setS(v => v.backup ? undemo(v) : demo(v, Date.now())); if (!was) close(() => 'plan'); }} replace={x => setS(x)} reset={() => { setS(v => ({ ...fresh(), theme: v.theme, sound: v.sound })); close(() => 'top'); }} close={close} closing={closing} />}
+    {win === 'settings' && <SettingsWindow s={s} patch={patch} cloud={cloud} toggleDemo={() => { const was = !!s.backup; setNow(Date.now()); setS(v => v.backup ? undemo(v) : demo(v, Date.now())); if (!was) close(() => 'plan'); }} replace={x => setS(x)} reset={() => { setS(v => ({ ...fresh(), theme: v.theme, sound: v.sound })); close(() => 'top'); }} close={close} closing={closing} />}
     {win === 'explain' && <Explain hasPlan={!!p} close={close} closing={closing} start={() => { sound.play('open'); setWin('start'); }} />}
   </>;
 }

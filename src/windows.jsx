@@ -3,6 +3,7 @@ import { Choice, Icon, IconButton, Rise, Sar, Sheet, Step, calm, cx, useLoop } f
 import { HABIT, REASON, SWAP, TRIGGER, andList, dateText, timeText } from './text.js';
 import { DAY, HABITS, REASONS, TRIGGERS, clean, dayKey, looksLikeOurs, real } from './logic.js';
 import { clamp, mix, smooth } from './thread.js';
+import { digits, why } from './cloud.js';
 import { burst } from './explain-art.jsx';
 import { Art, HabitArt } from './sketch.jsx';
 
@@ -135,7 +136,33 @@ export function CravingWindow({ plan, win, close, closing }) {
 /* ---------- settings ---------- */
 const Row = ({ title, hint, children }) => <div className="row"><div><h3>{title}</h3>{hint && <p>{hint}</p>}</div>{children}</div>;
 const Switch = ({ on, label, onClick }) => <button type="button" role="switch" aria-checked={on} aria-label={label} className="switch press" onClick={onClick}><i /></button>;
-export function SettingsWindow({ s, patch, toggleDemo, replace, reset, close, closing }) {
+
+/* ---------- the optional account ---------- */
+const STATE = { ok: 'خطتك محفوظة في حسابك.', busy: 'نحفظ خطتك...', wait: 'ما فيه اتصال. نحفظها أول ما يرجع النت.', ask: 'في حسابك خطة ثانية. اختر وحدة منهم.' };
+const brief = d => d.plan ? `${d.plan.method === 'now' ? 'ترك مرة وحدة' : 'ترك تدريجي'}، بدت ${dateText(d.plan.start)}، وأيام الالتزام ${Object.values(d.marks).filter(m => m === 'ok').length}` : 'بدون خطة';
+function Login({ cloud, done, back }) {
+  const [step, setStep] = useState('mail'), [mail, setMail] = useState(''), [code, setCode] = useState(''), [bad, setBad] = useState(''), [busy, setBusy] = useState(false), [left, setLeft] = useState(0), box = useRef(null);
+  useEffect(() => { box.current.focus({ preventScroll: true }); }, [step]);
+  useEffect(() => { if (!left) return; const t = setTimeout(() => setLeft(left - 1), 1000); return () => clearTimeout(t); }, [left]);
+  const run = async f => { if (busy) return; setBusy(true); setBad(''); try { await f(); } catch (e) { setBad(why(e)); setTimeout(() => box.current && box.current.focus({ preventScroll: true }), 0); } setBusy(false); };
+  const send = () => run(async () => { await cloud.send(mail.trim()); setStep('code'); setLeft(60); });
+  const submit = e => { e.preventDefault(); if (step === 'mail') return /^\S+@\S+\.\S+$/.test(mail.trim()) ? send() : setBad('اكتب إيميلك كامل، مثل name@example.com'); if (code.length < 6) return setBad('اكتب الرمز كامل.'); run(async () => { await cloud.verify(mail.trim(), code); done(); }); };
+  return <form className="login" onSubmit={submit} noValidate>
+    {step === 'mail' ? <><label htmlFor="mail">إيميلك</label>
+      <input key="mail" ref={box} id="mail" type="email" dir="ltr" autoComplete="email" inputMode="email" maxLength="200" value={mail} aria-invalid={!!bad} aria-describedby="loginbad loginhint" onChange={e => { setMail(e.target.value); setBad(''); }} />
+      <p className="bad" id="loginbad" role="alert">{bad}</p>
+      <p id="loginhint">نرسل لك رمز تدخل فيه، بدون كلمة سر. نحفظ إيميلك وخطتك وأيامك بس، وتقدر تحذفها متى ما تبي.</p></>
+    : <><label htmlFor="code">الرمز اللي وصلك على <bdi>{mail.trim()}</bdi></label>
+      <input key="code" ref={box} id="code" className="code" type="text" dir="ltr" autoComplete="one-time-code" inputMode="numeric" value={code} aria-invalid={!!bad} aria-describedby="loginbad loginhint" onChange={e => { setCode(digits(e.target.value).slice(0, 10)); setBad(''); }} />
+      <p className="bad" id="loginbad" role="alert">{bad}</p>
+      <p id="loginhint">ما وصلك؟ شف البريد غير المرغوب فيه. <button type="button" className="textlink" disabled={left > 0 || busy} onClick={send}>{left > 0 ? `أرسل رمز جديد بعد ${left} ثانية` : 'أرسل رمز جديد'}</button></p></>}
+    <div className="stack"><button type="submit" className="primary press" aria-disabled={busy}>{busy ? 'لحظة...' : step === 'mail' ? 'أرسل لي الرمز' : 'دخول'}</button>
+      <button type="button" className="quiet press" onClick={step === 'mail' ? back : () => { setStep('mail'); setBad(''); setCode(''); }}>{step === 'mail' ? 'رجوع' : 'غيّر الإيميل'}</button></div>
+  </form>;
+}
+const TITLE = { login: 'حسابك', account: 'حسابك', pick: 'أي خطة نخلي؟' };
+
+export function SettingsWindow({ s, patch, cloud, toggleDemo, replace, reset, close, closing }) {
   const [ask, setAsk] = useState(null), [msg, setMsg] = useState(''), file = useRef(null);
   const save = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(real(s), null, 2)], { type: 'application/json' })), a = document.createElement('a');
@@ -149,9 +176,20 @@ export function SettingsWindow({ s, patch, toggleDemo, replace, reset, close, cl
     if (real(s).plan) setAsk({ kind: 'load', data }); else { replace(data); setMsg('رجّعنا بياناتك.'); }
   };
   return <Sheet label="الإعدادات" className="settings" closing={closing} onClose={gone => ask && !gone ? setAsk(null) : close()}>
-    <div className="sheet-top"><h2 tabIndex="-1" data-focus>{ask ? 'متأكد؟' : 'الإعدادات'}</h2><IconButton n="close" label="إغلاق" onClick={() => close()} /></div>
-    <div className="layers">{ask && <div className="confirm enter">
-      <p>{ask.kind === 'load' ? 'بيانات الملف بتاخذ مكان بياناتك الحالية. وما تقدر ترجعها بعدين.' : 'بنمسح خطتك وأيامك ورغباتك من هذا الجهاز. وما تقدر ترجعها بعدين.'}</p>
+    <div className="sheet-top"><h2 tabIndex="-1" data-focus>{ask ? TITLE[ask.kind] || 'متأكد؟' : 'الإعدادات'}</h2><IconButton n="close" label="إغلاق" onClick={() => close()} /></div>
+    <div className="layers">{ask && ask.kind === 'login' ? <div className="confirm enter"><Login cloud={cloud} back={() => setAsk(null)} done={() => { setAsk(null); setMsg('دخلت حسابك.'); }} /></div>
+    : ask && ask.kind === 'account' ? <div className="confirm enter"><p><bdi>{cloud.email}</bdi></p><p>{STATE[cloud.state]}</p>
+      <div className="stack"><button type="button" className="second press" onClick={() => { cloud.leave(); setAsk(null); setMsg('طلعت من حسابك. خطتك باقية في هذا الجهاز.'); }}>تسجيل الخروج</button>
+        <button type="button" className="quiet press" onClick={() => setAsk({ kind: 'erase' })}>حذف حسابي</button>
+        <button type="button" className="quiet press" onClick={() => setAsk(null)}>رجوع</button></div></div>
+    : ask && ask.kind === 'erase' ? <div className="confirm enter"><p>بنحذف إيميلك وخطتك من قاعدة البيانات، وما تقدر ترجعها. والنسخة اللي في هذا الجهاز تبقى.</p>
+      <div className="stack"><button type="button" className="second press" onClick={async () => { try { await cloud.erase(); setMsg('حذفنا حسابك.'); } catch (e) { setMsg(why(e)); } setAsk(null); }}>إيه، احذف حسابي</button>
+        <button type="button" className="quiet press" onClick={() => setAsk(null)}>لا، خله</button></div></div>
+    : ask && ask.kind === 'pick' && cloud.other ? <div className="confirm enter"><p>الخطة اللي ما تختارها تنمسح.</p>
+      <div className="stack">{[[true, 'خطة هذا الجهاز', real(s)], [false, 'خطة حسابك', cloud.other]].map(([mine, name, d]) => <button key={name} type="button" className="second press acc-plan" onClick={async () => { const e = await cloud.choose(mine); setAsk(null); setMsg(e || 'تم. خطتك محفوظة في حسابك.'); }}><b>{name}</b><span>{brief(d)}</span></button>)}
+        <button type="button" className="quiet press" onClick={() => setAsk(null)}>أقرر بعدين</button></div></div>
+    : ask && (ask.kind === 'load' || ask.kind === 'reset') && <div className="confirm enter">
+      <p>{ask.kind === 'load' ? 'بيانات الملف بتاخذ مكان بياناتك الحالية. وما تقدر ترجعها بعدين.' : cloud.email ? 'بنمسح خطتك وأيامك ورغباتك من هذا الجهاز ومن حسابك. وما تقدر ترجعها بعدين.' : 'بنمسح خطتك وأيامك ورغباتك من هذا الجهاز. وما تقدر ترجعها بعدين.'}</p>
       <div className="stack"><button type="button" className="second press" onClick={() => { if (ask.kind === 'load') { replace(ask.data); setAsk(null); setMsg('رجّعنا بياناتك.'); } else reset(); }}>{ask.kind === 'load' ? 'إيه، بدّلها' : 'إيه، امسحها'}</button>
         <button type="button" className="quiet press" onClick={() => setAsk(null)}>لا، خلها</button></div>
     </div>}
@@ -159,6 +197,7 @@ export function SettingsWindow({ s, patch, toggleDemo, replace, reset, close, cl
       <Row title="المظهر"><Choice className="seg" label="المظهر" items={[{ id: 'dark', label: 'داكن', art: <Art n="moon" /> }, { id: 'light', label: 'فاتح', art: <Art n="sun" /> }]} value={s.theme} onPick={theme => patch({ theme })} /></Row>
       <Row title="الأصوات"><Switch on={s.sound} label="الأصوات" onClick={() => patch({ sound: !s.sound })} /></Row>
       <Row title="وضع التجربة" hint="10 أيام وهمية تشوف فيها اللوحة. بياناتك ترجع لما تطفيه."><Switch on={!!s.backup} label="وضع التجربة" onClick={toggleDemo} /></Row>
+      <Row title="حسابك" hint={cloud.email ? STATE[cloud.state] : 'اختياري. يحفظ خطتك وتلقاها في أي جهاز.'}><button type="button" className="second press acc-btn" onClick={() => { setMsg(''); setAsk({ kind: !cloud.email ? 'login' : cloud.state === 'ask' ? 'pick' : 'account' }); }}>{!cloud.email ? 'تسجيل الدخول' : cloud.state === 'ask' ? 'اختر' : 'إدارة'}</button></Row>
       <Row title="بياناتك" hint="احفظ نسخة، أو انقلها لجهاز ثاني."><div className="duo"><button type="button" className="second press" onClick={save}>تصدير</button><button type="button" className="second press" onClick={() => file.current.click()}>استيراد</button><input ref={file} type="file" accept=".json,application/json" hidden onChange={load} /></div></Row>
       <p className="msg" role="status">{msg}</p>
       <button type="button" className="quiet press wipe" onClick={() => { setMsg(''); setAsk({ kind: 'reset' }); }}>تصفير والبدء من جديد</button>
