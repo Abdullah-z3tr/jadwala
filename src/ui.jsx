@@ -3,6 +3,7 @@ import { fmt } from './text.js';
 
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const cx = (...a) => a.filter(Boolean).join(' ');
+export const goTo = id => { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); };
 
 /* ---------- appear once when scrolled to ---------- */
 const seen = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
@@ -49,6 +50,7 @@ const ICON = {
   check: <path d="M5.500 12.500l4.300 4.300L18.500 8" />,
   plus: <path d="M12 6v12M6 12h12" />,
   minus: <path d="M6 12h12" />,
+  send: <path d="M4 12.200L19.500 5l-4 14-4.300-5.600zM11.200 13.400L19.500 5" />,
 };
 export const Icon = ({ n, className }) => <svg viewBox="0 0 24 24" aria-hidden="true" className={cx('icon-svg', className)}>{ICON[n]}</svg>;
 export const IconButton = ({ n, label, className, ...p }) => <button type="button" aria-label={label} className={cx('icon press', className)} {...p}><Icon n={n} /></button>;
@@ -72,9 +74,11 @@ export function Choice({ items, value, onPick, label, className, item = '', labe
 export function Sheet({ label, full, closing, onClose, className, children }) {
   const ref = useRef(null);
   useEffect(() => {
-    const d = ref.current, root = document.documentElement; d.showModal(); root.classList.add('locked');
+    const d = ref.current, root = document.documentElement; d.showModal(); root.classList.add('locked'); const bar = full ? innerWidth - Math.round(d.getBoundingClientRect().width) : 0;
+    /* a full window also covers the strip of the scroll bar, and the page behind it does not move */
+    if (bar > 0 && bar < 40) { root.style.setProperty('--sb', bar + 'px'); root.classList.add('bare'); }
     const f = d.querySelector('[data-focus]'); if (f) f.focus({ preventScroll: true });
-    return () => { root.classList.remove('locked'); if (d.open) d.close(); };
+    return () => { root.classList.remove('locked', 'bare'); if (d.open) d.close(); };
   }, []);
   return <dialog ref={ref} aria-label={label} data-out={closing ? '1' : undefined} className={cx('sheet', full && 'full', className)}
     onCancel={e => { if (e.target === ref.current) { e.preventDefault(); onClose(); } }} onClose={e => { if (e.target === ref.current) onClose(true); }}

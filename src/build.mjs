@@ -3,7 +3,7 @@ import { build } from 'esbuild'; import { execFileSync } from 'node:child_proces
 mkdirSync('.tmp', { recursive: true });
 execFileSync(process.execPath, ['node_modules/@tailwindcss/cli/dist/index.mjs', '-i', 'style.css', '-o', '.tmp/style.css'], { stdio: ['ignore', 'ignore', 'inherit'] });
 const out = async (entry, o) => (await build({ entryPoints: [entry], bundle: true, minify: true, write: false, charset: 'utf8', legalComments: 'none', target: ['chrome111', 'safari16.4', 'firefox121'], ...o })).outputFiles[0].text;
-const css = await out('.tmp/style.css', { loader: { '.woff2': 'dataurl' } });
+const css = await out('.tmp/style.css', { loader: { '.woff2': 'dataurl' }, external: ['img/*'] });
 const js = await out('app.jsx', { jsx: 'automatic', format: 'iife', define: { 'process.env.NODE_ENV': '"production"' } });
 const sar = readFileSync('../samples/thread.html', 'utf8').match(/<symbol id="sar"[\s\S]*?<\/symbol>/)[0], url = process.env.SITE_URL;
 const html = readFileSync('index.html', 'utf8').replace('/*CSS*/', () => css.trim()).replace('/*SAR*/', () => sar).replace('/*JS*/', () => js.replace(/<\/script/gi, '<\\/script').trim())

@@ -1,0 +1,34 @@
+/* Presenting mode */
+.stage-bar{position:fixed;z-index:18;inset:auto 0 0;background:color-mix(in srgb,var(--tx) 7%,var(--bg));padding-bottom:env(safe-area-inset-bottom);animation:stage-bar-up .6s var(--out-ease);outline:none}
+html.locked .stage-bar{visibility:hidden}
+@keyframes stage-bar-up{from{transform:translateY(100%)}}
+.stage-bar-line{height:3px;background:color-mix(in srgb,var(--go) 22%,var(--bg))}
+.stage-bar-line i{display:block;height:100%;background:var(--go);transform-origin:100% 50%;transform:scaleX(var(--s));transition:transform .8s var(--out-ease)}
+.stage-bar-in{display:flex;align-items:center;justify-content:space-between;gap:10px 28px;min-height:76px;padding:12px max(18px,calc(var(--edge,18px)*.5))}
+.stage-bar-words{min-width:0}
+.stage-bar-words b{display:block;font-size:1.1rem;line-height:1.5;animation:from-left .5s var(--out-ease) backwards}
+.stage-bar-words p{color:color-mix(in srgb,var(--tx) 76%,var(--bg));line-height:1.55;animation:from-left .5s var(--out-ease) .07s backwards}
+.stage-bar-keys{display:flex;align-items:center;gap:8px;flex:none}
+.stage-bar-keys .icon{background:color-mix(in srgb,var(--tx) 9%,transparent)}
+.stage-bar-keys .forward{background:var(--go);color:var(--on-go)}
+.stage-bar-keys .icon[aria-disabled=true]{opacity:.35;pointer-events:none}
+.stage-bar-keys .second{margin-right:8px}
+html[data-show] .dock{bottom:calc(var(--show,80px) + env(safe-area-inset-bottom))}
+html[data-show] .dock .buddy{display:none}
+html[data-show] #toast{bottom:calc(var(--show,80px) + 24px)}
+html[data-show] .foot{padding-bottom:calc(420px + env(safe-area-inset-bottom))}
+/* the code */
+.code-wall{position:fixed;inset:0;z-index:17;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:18px;padding-bottom:80px;opacity:0;visibility:hidden;transition:opacity .45s ease-out,visibility .45s}
+.code-wall[data-on="1"]{opacity:1;visibility:visible}
+.code-wall svg{width:min(66vw,52vh);background:#E4DECF;border-radius:22px;transform:scale(.94);transition:transform .7s var(--out-ease)}
+.code-wall[data-on="1"] svg{transform:none}
+.code-wall path{fill:#141816}
+.code-wall p{font-size:clamp(1.1rem,2.4vw,1.8rem);font-weight:600}
+@media(max-width:620px){
+  .stage-bar-in{flex-wrap:wrap;padding-block:12px 14px}
+  .stage-bar-words{flex:1 1 100%;min-height:4.7rem}
+  .stage-bar-keys{width:100%}
+  .stage-bar-keys .second{margin-right:auto}
+  html[data-show]{--show:168px}
+  .code-wall{padding-bottom:168px}
+}

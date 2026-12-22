@@ -81,6 +81,7 @@ export function Words({ hop }) {
       <div className="w-stack" aria-hidden="true">{WORDS.map(([t], i) => <p key={i} data-on={state(i)}><Split text={t} /></p>)}</div>
       <i className="knot" data-k="go" data-n="words" />
       <Drawing at={a.on} live={live} next={() => go(1)} />
+      <i className="knot w-out" data-k="go" data-n="wordsOut" data-rest="0" />
       <div className="w-foot">
         <div className="w-who" aria-hidden="true">{WORDS.map(([, who, role], i) => <p key={i} data-on={state(i)}><b>{who}</b>{role && <span>{role}</span>}</p>)}</div>
         <div className="w-keys">

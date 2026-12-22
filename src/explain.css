@@ -1,0 +1,39 @@
+/* the explainer: a film that fills the window, with the words standing on its lower edge */
+.explain{overflow:hidden}
+.explain .sheet-in{padding:0}
+.show{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));touch-action:none}
+.film{position:absolute;inset:0;width:100%;height:100%}
+.film-room{order:1;flex:1;min-height:0}
+.show-top{display:flex;justify-content:space-between;align-items:center;margin-left:-11px;position:relative;z-index:2}
+.stops{display:flex;margin-right:-5px}
+.stops button{padding:18px 5px;display:block}
+.stops i{display:block;width:20px;height:3px;border-radius:3px;background:color-mix(in srgb,var(--tx) 26%,transparent);transition:background-color .5s ease-out,transform .4s var(--out-ease)}
+.stops [data-on="1"] i{background:var(--tx)}
+.stops [aria-current] i{background:var(--go);transform:scaleY(1.6)}
+@media(hover:hover){.stops button:hover i{transform:scaleY(2)}}
+.say{order:2;position:relative;z-index:1;flex:none;padding-top:8px}
+/* all six texts lie here unseen, so the tallest one sets the height and nothing jumps */
+.say-size{display:grid;visibility:hidden}
+.say-size>*{grid-area:1/1}
+.line{display:block;font-size:1rem}
+.say h2.line{font-size:1rem}
+.line.in,.line.out{position:absolute;inset:8px 0 auto}
+.mask{display:block;overflow:hidden;padding-bottom:.3em;margin-bottom:-.3em}
+.mask>*{display:block}
+.big{display:block;font-size:clamp(1.7rem,1.35rem + 1.7vw,2.7rem);line-height:1.4;text-wrap:balance}
+.big .mask{display:inline-block;vertical-align:top}
+.big .mask>*{transform-origin:100% 100%}
+.mask.sub{margin-top:6px;font-weight:400;font-size:1.06rem;line-height:1.7;color:var(--sec)}
+.film-name{transition:color .35s ease-out}
+.film-name[data-hot="1"]{color:var(--tx)}
+.line.in .mask>*{animation:line-in .75s var(--out-ease) calc(.2s + var(--k,0)*.055s) backwards}
+.line.in .sub>*{animation-delay:.42s}
+.line.out .mask>*{animation:line-out .34s ease-in forwards}
+.show-foot{order:3;margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;position:relative;z-index:2}
+.show-foot .primary{border-radius:27px;min-width:7.5rem}
+.show-foot .quiet{margin-right:-10px}
+@media(min-width:860px){
+  .show{padding:16px var(--edge) 30px}
+}
+@media(max-height:560px){
+  .big{font-size:1.45rem}.mask.sub{margin-top:2px;font-size:1rem}}

@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { calm, cx, useLoop } from './ui.jsx';
-import { OBJ } from './explain-art.jsx';
 import { BACK } from './text.js';
-import { LAND, landY } from './thread.js';
+import { LAND, landY, smooth } from './thread.js';
 
 /* Small drawings in the thread's own line. Box is 32 x 32 unless said otherwise. */
 export const ART = {
@@ -37,24 +36,25 @@ export const ART = {
 };
 export const Art = ({ n, className }) => <svg viewBox="0 0 32 32" aria-hidden="true" className={cx('art', className)}><path d={ART[n]} pathLength="1" />{n === 'coin' && <use href="#sar" x="10.500" y="9.800" width="11" height="12.300" className="solid-fill" />}</svg>;
 
-/* the strip that never stops: what comes back to you. It rolls a little faster while the page is being scrolled */
+/* The strip that never stops: what comes back to you. The nearer the pointer comes, the faster it runs, and a scroll pushes it too.
+   The browser moves it by itself, so it keeps running while the page is busy. A visitor who asked their device for less motion gets a slow drift. */
 export function Strip() {
-  const box = useRef(null), track = useRef(null), q = useRef({ rate: 1, y: 0, hold: 0, seen: false, anim: null });
+  const box = useRef(null), track = useRef(null), q = useRef({ rate: 1, y: 0, px: 0, py: -1e9, until: 0, anim: null });
   useEffect(() => {
-    const o = q.current, el = track.current; o.y = scrollY;
-    if (calm()) return;
-    const start = () => { const w = el.scrollWidth / 2, t = o.anim ? (o.anim.currentTime || 0) / o.len : 0; if (o.anim) o.anim.cancel(); o.len = w / 42 * 1000; o.anim = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${w}px,0,0)` }], { duration: o.len, iterations: Infinity }); o.anim.currentTime = (t % 1) * o.len; if (!o.seen) o.anim.pause(); };
-    const ro = new ResizeObserver(start); ro.observe(el); document.fonts.ready.then(start);
-    const io = new IntersectionObserver(e => { o.seen = e[e.length - 1].isIntersecting; if (o.anim) o.seen ? o.anim.play() : o.anim.pause(); }); io.observe(box.current);
-    return () => { ro.disconnect(); io.disconnect(); if (o.anim) o.anim.cancel(); };
+    const o = q.current, el = track.current; o.y = scrollY; o.slow = calm() ? .35 : 1; o.rate = o.slow;
+    const start = () => { const w = el.scrollWidth / 2; if (!w || w === o.w) return; const t = o.anim ? (o.anim.currentTime || 0) / o.len : 0; if (o.anim) o.anim.cancel(); o.w = w; o.len = w / 42 * 1000; o.anim = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${w}px,0,0)` }], { duration: o.len, iterations: Infinity }); o.anim.currentTime = (t % 1) * o.len; o.anim.playbackRate = o.rate; };
+    start(); const ro = new ResizeObserver(start); ro.observe(el);
+    const near = e => { o.px = e.clientX; o.py = e.clientY; o.until = e.pointerType === 'mouse' ? Infinity : performance.now() + 900; }, away = () => { o.until = 0; };
+    addEventListener('pointermove', near, { passive: true }); addEventListener('pointerdown', near, { passive: true }); document.documentElement.addEventListener('mouseleave', away);
+    return () => { ro.disconnect(); removeEventListener('pointermove', near); removeEventListener('pointerdown', near); document.documentElement.removeEventListener('mouseleave', away); if (o.anim) o.anim.cancel(); };
   }, []);
   useLoop((_, dt) => {
-    const o = q.current, v = Math.abs(scrollY - o.y) / Math.max(dt, .008); o.y = scrollY; if (!o.seen || !o.anim) return;
-    const want = (o.hold ? .4 : 1) + Math.min(3.2, v / 520), r = o.rate + (want - o.rate) * (1 - Math.exp(-dt * (want > o.rate ? 5 : 2.4)));
-    if (Math.abs(r - o.rate) > .0004) { o.rate = r; o.anim.playbackRate = Math.max(.0001, r); }
+    const o = q.current; if (!o.anim) return; const v = Math.abs(scrollY - o.y) / Math.max(dt, .008); o.y = scrollY; let close = 0;
+    if (performance.now() < o.until) { const r = box.current.getBoundingClientRect(), d = Math.max(0, r.top - o.py, o.py - r.bottom); close = Math.max(0, 1 - d / 240) ** 1.6; }
+    const want = o.slow * (1 + 3.6 * close + Math.min(3.2, v / 520)), r = o.rate + (want - o.rate) * (1 - Math.exp(-dt * (want > o.rate ? 5 : 2.2)));
+    if (Math.abs(r - o.rate) > .002) { o.rate = r; o.anim.updatePlaybackRate(r); }
   });
-  const hold = v => () => { q.current.hold = v; };
-  return <div className="strip" ref={box} aria-hidden="true" onPointerEnter={hold(1)} onPointerLeave={hold(0)} onPointerCancel={hold(0)}>
+  return <div className="strip" ref={box} aria-hidden="true">
     <div className="strip-track" ref={track}>{[0, 1].map(g => <div key={g} className="strip-set">{[...BACK, ...BACK].map(([n, w], i) => <span key={i} style={{ '--i': i % 5 }}><Art n={n} />{w}</span>)}</div>)}</div>
   </div>;
 }
@@ -90,40 +90,19 @@ export const Barcode = () => <svg className="barcode" viewBox={`0 0 ${BARS[BARS.
 const DISC = 'M-25-9a25 6.500 0 0 1 50 0v7a25 6.500 0 0 1-50 0zM-25-9a25 6.500 0 0 0 50 0', LEAN = [0, 2.2, -1.4, 1.1, -2.4, .6, 1.9, -1.2, 2.5, -.4, -2, 1.5, .2, -1.6, 2.1, -.8];
 export const Pile = ({ n }) => <svg className="pile" viewBox="-34 -138 68 148" aria-hidden="true">{LEAN.map((x, i) => <g key={i} data-on={i < n ? 1 : 0}><path d={DISC} transform={`translate(${x} ${-i * 8})`} /></g>)}</svg>;
 
-/* the same five objects as in the explainer */
-const FIT = ['-26 -34 52 36', '-26 -48 52 50', '-17 -56 52 58', '-24 -26 48 26', '-26 -50 52 52'];
-/* the shisha of the explainer has too many small parts for a button, so this one keeps only what says shisha: water, stem, plate, bowl, coal, hose */
-const SHISHA = 'M-10 0h20c4-3.500 6-7 5-11C14-15.500 6-17 4.500-22h-9C-6-17-14-15.500-15-11C-16-7-14-3.500-10 0zM-14.500-8c5-2.700 9.500 2.700 14.500 0s9.500-2.700 14.500 0M0-22v-12M-4.500-28h9M-12.500-34h25M-4-34c0-3.500-4.500-4-4.500-11h17c0 7-4.500 7.500-4.500 11M-4.500-45c0-5 9-5 9 0M5-20C14-24 22-19 21-9.500C20.500-1.500 28 .500 29.500-7L33-25M0-52c-2-2 2-3 0-5';
-export const HabitArt = ({ i }) => <svg viewBox={FIT[i]} className="habit-art" aria-hidden="true"><path d={i === 2 ? SHISHA : OBJ[i] + (i === 0 ? 'M-19-14c-4-4 3-6 0-11' : '')} pathLength="1" vectorEffect="non-scaling-stroke" /></svg>;
+/* short strokes that fly out once, age in seconds */
+export const burst = (e, x, y, age, r0 = 20, n = 8) => {
+  const p = age / .75; if (p <= 0 || p >= 1) { e.style.opacity = 0; return; }
+  const r1 = r0 + 13 * (1 - (1 - p) ** 2), r2 = r1 + 8 * (1 - p) + .5; let d = '';
+  for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); d += `M${(x + c * r1).toFixed(1)} ${(y + s * r1).toFixed(1)}L${(x + c * r2).toFixed(1)} ${(y + s * r2).toFixed(1)}`; }
+  e.setAttribute('d', d); e.style.opacity = smooth(p / .12) * (1 - smooth((p - .45) / .55));
+};
 
-/* ---------- a cairn (رجم), the heap of stones that marks a desert track. One more stone at every real step, and a slip never takes one away ---------- */
-const STONES = [
-  ['M-41 0C-47-9-38-17-22-18C-6-20 18-20 31-17C44-14 46-5 40 0z', 0], ['M-33 0C-37-8-28-14-14-15C2-17 20-16 29-12C36-8 35-3 31 0z', 2], ['M-25 0C-30-8-22-15-9-16C6-17 19-15 25-10C29-5 28-2 25 0z', -3],
-  ['M-23 0C-26-6-19-11-8-12C6-13 17-11 22-7C25-3 23-1 21 0z', 3], ['M-17 0C-21-7-14-13-4-13C7-14 15-11 18-6C20-3 19-1 17 0z', -1], ['M-15 0C-18-5-11-10-2-10C7-11 13-8 15-5C17-2 15-1 14 0z', 2],
-  ['M-11 0C-15-6-9-11-1-11C6-11 11-8 12-5C13-2 12-1 11 0z', -1], ['M-9 0C-12-4-7-8 0-9C6-9 9-6 10-4C11-2 10-1 9 0z', 1], ['M-7 0C-9-4-5-8 0-8C5-8 7-5 8-3C8-1 7 0 6 0z', -1],
-], RISE = [18.5, 15.5, 16, 12.5, 13.5, 10.5, 11.2, 8.8, 8], STEPS = [1, 2, 3, 5, 7, 14, 30, 90, 365];
-export const stonesFor = days => STEPS.filter(n => days >= n).length;
-export function Cairn({ days, beat, className }) {
-  const n = stonesFor(days); let y = 0;
-  return <svg className={cx('cairn', className)} viewBox="-62 -124 124 130" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><path className="soil" d="M-60 1C-40-1-20 2 2 1C24 0 42 2 60 0" />
-    {n === 0 && <path className="hint" d={STONES[0][0]} />}
-    <g key={beat} className={beat ? 'settle' : undefined}>{STONES.map(([d, x], i) => { const at = y; y -= RISE[i]; return <g key={i} data-on={i < n ? 1 : 0} data-top={i === n - 1 ? 1 : 0}><path d={d} transform={`translate(${x} ${at})`} /></g>; })}</g>
-  </svg>;
-}
+const ROCKS = ['M-17 0C-21-7-14-13-4-13C7-14 15-11 18-6C20-3 19-1 17 0z', 'M-11 0C-15-6-9-11-1-11C6-11 11-8 12-5C13-2 12-1 11 0z', 'M-9 0C-12-4-7-8 0-9C6-9 9-6 10-4C11-2 10-1 9 0z'];
 /* short strokes around something that was just stamped */
 export const Spark = () => <svg className="spark" viewBox="-40 -40 80 80" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7].map(i => <path key={i} d="M0-23v-9" pathLength="1" transform={`rotate(${i * 45 + 22})`} />)}</svg>;
 
-/* ---------- one drawing for each rule, 104 x 68. The thread's dot wakes them up as it arrives ---------- */
-const glass = x => `M${x - 11} 26l3 34h16l3-34z`, bubble = 'M8 12h40a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H26l-9 8v-8H8a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z';
-const SCENE = {
-  away: <><path d="M82 34h15v26H82z" /><path d="M86 34v-5M90 34v-7M94 34v-5" style={{ '--w': 1 }} /><path className="run" d="M80 27C70 2 38 2 28 24" /><path d="M7 34h36v26H7zM7 34l-6 9M43 34l6 9M20 34v6h10v-6" style={{ '--w': 2 }} /></>,
-  ease: <><path d="M96 32A19 19 0 1 1 74 6.500A15 15 0 0 0 96 32z" /><path className="float" d="M45 14h8l-8 9h8" style={{ '--w': 2 }} /><path className="float" d="M35 3h5l-5 6h5" style={{ '--w': 3, '--i': 1 }} /><path d={glass(20)} style={{ '--w': 1 }} /><path className="sip" d="M10.500 38c3-2.500 6-2.500 9.500 0s6.500 2.500 9.500 0" style={{ '--w': 2 }} /></>,
-  tell: <><path d={bubble} transform="translate(49 -8)" /><path d={bubble} transform="matrix(-.82 0 0 .82 48 18)" style={{ '--w': 1 }} /><g className="dots"><circle cx="66" cy="18" r="2.300" /><circle cx="77" cy="18" r="2.300" style={{ '--i': 1 }} /><circle cx="88" cy="18" r="2.300" style={{ '--i': 2 }} /></g><path d="M17 39l6 6 11-12" style={{ '--w': 3 }} /></>,
-  near: <><path d="M78 60V24c0-5 4-5 4-10V6h10v8c0 5 4 5 4 10v36zM82 6h10M78 34h18" /><path d={glass(44)} style={{ '--w': 1 }} /><path className="sip" d="M34.500 38c3-2.500 6-2.500 9.500 0s6.500 2.500 9.500 0" style={{ '--w': 2 }} /><path className="run" d="M27 42H8M14 35l-7 7 7 7" /></>,
-  swap: <><path d={glass(80)} /><path className="sip" d="M70.500 36c3-2.500 6-2.500 9.500 0s6.500 2.500 9.500 0" style={{ '--w': 1 }} /><g className="dots"><circle cx="77" cy="52" r="1.800" /><circle cx="83" cy="46" r="1.800" style={{ '--i': 1 }} /><circle cx="79" cy="41" r="1.400" style={{ '--i': 2 }} /></g><path d="M50 44A17 17 0 1 1 16 44A17 17 0 1 1 50 44zM33 31v26M21.700 37.500l22.600 13M44.300 37.500l-22.600 13" style={{ '--w': 2 }} /><path d="M84 26l7-18h7" style={{ '--w': 3 }} /></>,
-};
-export const Scene = ({ n }) => <svg className="scene" viewBox="0 0 104 68" aria-hidden="true">{mark(SCENE[n])}</svg>;
-/* every path in a scene is pen-drawn, so give them all the same length */
+/* every path in a drawing is pen-drawn, so give them all the same length */
 const mark = node => ({ ...node, props: { ...node.props, children: [].concat(node.props.children).map((c, i) => ({ ...c, key: String(i), props: c.type === 'path' ? { ...c.props, ...(c.props.className === 'run' ? {} : { pathLength: '1' }) } : c.props })) } });
 
 /* ---------- recovery path: what each stage feels like, 112 x 44, drawn from right to left ---------- */
@@ -136,12 +115,6 @@ const STAGE_ART = {
 };
 export const StageArt = ({ id }) => <svg className="stage-art" viewBox="0 0 112 46" aria-hidden="true">{STAGE_ART[id]}</svg>;
 
-/* ---------- questions: a bubble that asks, and nods once an answer is open ---------- */
-export const AskArt = ({ open }) => <svg className="ask-art" viewBox="0 0 120 104" data-open={open ? 1 : 0} aria-hidden="true">
-  <path d="M22 6h76a14 14 0 0 1 14 14v42a14 14 0 0 1-14 14H58L38 95V76H22A14 14 0 0 1 8 62V20A14 14 0 0 1 22 6z" pathLength="1" />
-  <g className="q"><path d="M72 30a12 12 0 1 0-12 12v8" pathLength="1" /><path d="M60 60v.5" pathLength="1" /></g><path className="y" d="M44 42l11 12 22-25" pathLength="1" />
-</svg>;
-
 /* ---------- the end of the page: the thread becomes the ground ---------- */
 const stand = u => ({ right: `${(1 - u) * 100}%`, bottom: `${LAND - landY(u)}px` });
 export function Land() {
@@ -151,7 +124,7 @@ export function Land() {
     <svg className="flock far" data-depth="-.1" viewBox="0 0 120 50"><g className="fly"><path d="M8 24c7-5 13-1 17 7c4-8 11-13 19-9" /></g><g className="fly" style={{ '--i': 1 }}><path d="M62 12c5-4 9-1 12 5c3-6 8-9 14-6" /></g><g className="fly" style={{ '--i': 2 }}><path d="M72 38c4-3 7-1 10 4c2-5 6-7 11-5" /></g></svg>
     <svg className="prop palm" style={stand(.13)} viewBox="-40 -92 80 94"><path d="M-3 0C-7-22-5-44 3-62M5 0C1-22 1-44 6-61M-5-14l8-3M-6-28l8-3M-4-42l7-2" /><g className="leaves"><path d="M4-62C-6-78-24-80-36-68M4-62C-12-68-28-58-32-44M4-62C16-80 32-78 38-64M4-62C22-66 34-54 36-42M4-62C2-76 6-86 14-90M4-62C-2-74-8-84-18-88" /></g></svg>
     <svg className="prop tent" style={stand(.27)} viewBox="-46 -52 92 54"><path d="M-40 0L0-40L40 0zM0-40L-9 0M0-40L9 0M0-40v-9" /><path className="cloth" d="M0-49c5-3 8 2 13 0v7c-5 2-8-3-13 0" /></svg>
-    <svg className="prop rock" style={stand(.575)} viewBox="-30 -52 60 54"><path d={STONES[4][0]} transform="scale(1.15)" /><path d={STONES[6][0]} transform="translate(2 -15.500) scale(1.2)" /><path d={STONES[7][0]} transform="translate(-1 -28.500)" className="top" /></svg>
+    <svg className="prop rock" style={stand(.575)} viewBox="-30 -52 60 54"><path d={ROCKS[0]} transform="scale(1.15)" /><path d={ROCKS[1]} transform="translate(2 -15.500) scale(1.2)" /><path d={ROCKS[2]} transform="translate(-1 -28.500)" className="top" /></svg>
   </div>;
 }
 

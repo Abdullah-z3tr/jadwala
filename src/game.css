@@ -1,0 +1,36 @@
+/* the small game, full screen */
+.game{overflow:hidden}
+.game .sheet-in{height:100%;padding:0}
+.game-in{position:relative;height:100%;overflow:hidden;outline:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.world{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g-top{position:absolute;inset:calc(10px + env(safe-area-inset-top)) 22px auto;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.g-top button{pointer-events:auto}
+.g-num{display:grid;transition:opacity .4s ease-out}
+.g-num b{font-size:3.4rem;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+.g-num span{color:var(--sec);margin-top:6px}
+.game-in[data-at=ready] .g-num,.game-in[data-at=over] .g-num{opacity:0}
+.g-side{display:flex;align-items:center;gap:4px;margin-left:-11px}
+.g-air{display:flex;gap:5px;margin-left:8px;transition:opacity .4s ease-out}
+.game-in[data-at=ready] .g-air{opacity:0}
+.g-air svg{width:27px;height:27px;fill:none;stroke:var(--go);stroke-width:2.6;stroke-linecap:round;transition:stroke .4s ease-out,transform .5s var(--spring),opacity .4s ease-out}
+.g-air [data-on="0"]{stroke:var(--sec);opacity:.4;transform:scale(.8)}
+.g-card{position:absolute;inset:calc(21% + env(safe-area-inset-top)) 24px auto;margin:0 auto;max-width:27rem;text-align:center;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s ease-out,transform .35s ease-in,visibility .35s;pointer-events:none}
+.g-card[data-on="1"]{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease-out,transform .6s var(--out-ease),visibility 0s}
+.g-card h2{font-size:clamp(2.2rem,9vw,3.4rem);line-height:1.3}
+.g-card p{margin-top:8px;text-wrap:balance}
+.g-hint{color:var(--sec)}
+.g-cheer{position:absolute;inset:calc(17% + env(safe-area-inset-top)) 24px auto;text-align:center;font-size:1.5rem;font-weight:600;pointer-events:none;animation:cheer 2.4s ease-out forwards}
+@keyframes cheer{0%{opacity:0;transform:translateY(12px)}12%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+.g-end{animation:rise .6s var(--out-ease);pointer-events:auto;cursor:default}
+.g-end .g-tip{color:var(--sec);margin-top:14px}
+.g-do{display:flex;justify-content:center;gap:10px;margin-top:22px}
+
+/* the same world inside the page, playing by itself */
+.play{min-height:0!important;padding-top:0;padding-bottom:0;height:clamp(500px,70svh,560px);display:flex;align-items:flex-start}
+.play>.world{position:absolute;z-index:0;inset:0;-webkit-mask:linear-gradient(#0000,#000 34%,#000 82%,#0000);mask:linear-gradient(#0000,#000 34%,#000 82%,#0000)}
+.play-in{max-width:29rem;padding-top:8px}
+.play-in h2{font-size:clamp(2.2rem,7vw,3.2rem);line-height:1.3}
+.play-in .aside{margin-top:4px;text-wrap:pretty}
+.play-go{display:flex;align-items:center;gap:16px;margin-top:16px;color:var(--sec)}
+.play-go .primary{display:inline-flex;align-items:center;gap:10px}
+.play-go .icon-svg{width:20px;height:20px;margin-left:-4px}

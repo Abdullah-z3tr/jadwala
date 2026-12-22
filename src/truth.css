@@ -1,0 +1,55 @@
+/* «صح ولا غلط؟»: a small flat deck. All the cards share one cell, so the box never changes height and the page never jumps */
+.faq-list{position:relative;margin-top:24px}
+.faq-head .lead{margin-top:6px}
+.deck{position:relative;display:grid;max-width:38rem;padding-bottom:14px}
+.deck>*{grid-area:1/1}
+/* the cards still waiting under the first one */
+.deck::before,.deck::after{content:"";grid-area:1/1;border-radius:26px;margin:0 14px -8px;align-self:stretch;background:color-mix(in srgb,var(--go) 17%,var(--bg));transition:margin .45s var(--out-ease),opacity .3s ease-out}
+.deck::before{margin:0 28px -15px;background:color-mix(in srgb,var(--go) 12%,var(--bg));order:-2}
+.deck::after{order:-1}
+.deck[data-left="0"]::after,.deck[data-left="1"]::after,.deck[data-left="0"]::before,.deck[data-left="1"]::before,.deck[data-left="2"]::before{margin:0 14px;opacity:0}
+.truth-card{position:relative;overflow:hidden;border-radius:26px;padding:22px 22px 20px;display:flex;flex-direction:column;background:color-mix(in srgb,var(--go) 9%,var(--bg));z-index:1}
+.truth-card>*{position:relative;z-index:1}
+.truth-size{display:grid;visibility:hidden;pointer-events:none}
+.truth-size>*{grid-area:1/1}
+.truth-card h3{font-size:min(1.42rem,6.6vw);line-height:1.5;font-weight:600;outline:none}
+.truth-card h3 span{background:linear-gradient(currentColor,currentColor) no-repeat right 56%/0 2.5px;transition:background-size .5s var(--out-ease) .22s}
+.truth-card h3[data-v] span{background-size:100% 2.5px}
+.truth-card h3[data-v="1"] span{background-position:right 100%}
+.truth-card h3[data-v="0"]{color:color-mix(in srgb,var(--tx) 72%,var(--bg));transition:color .4s ease-out .2s}
+.truth-n{float:left;margin:.15rem .9rem 0 0;font-style:normal;font-weight:400;font-size:.9rem;line-height:1.9rem;color:var(--sec)}
+.truth-pick{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.truth-pick button{min-height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:600;font-size:1.12rem;background:color-mix(in srgb,var(--tx) 11%,var(--bg));transition:background-color .25s ease-out,scale .2s var(--out-ease)}
+.truth-pick .yes{background:color-mix(in srgb,var(--go) 34%,var(--bg))}
+@media(hover:hover){
+.truth-pick button:hover{background:color-mix(in srgb,var(--tx) 18%,var(--bg))}
+.truth-pick .yes:hover{background:color-mix(in srgb,var(--go) 46%,var(--bg))}
+}
+.truth-pick .icon-svg{width:22px;height:22px}
+/* the colour of the answer opens from the finger */
+.truth-wipe{position:absolute!important;z-index:0!important;inset:0;background:color-mix(in srgb,var(--sec) 19%,var(--bg));clip-path:circle(150% at var(--x) var(--y));animation:truth-wipe .62s var(--out-ease)}
+.truth-wipe[data-yes="1"]{background:color-mix(in srgb,var(--go) 26%,var(--bg))}
+@keyframes truth-wipe{from{clip-path:circle(0 at var(--x) var(--y))}}
+.truth-answer{display:flex;flex-direction:column;flex:1;margin-top:12px;gap:18px}
+.truth-card:not(.leave) .truth-answer{animation:enter .4s ease-out .16s both}
+.truth-said b{font-weight:600}
+.truth-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.truth-foot button{flex:none}
+.truth-foot .link{color:color-mix(in srgb,var(--tx) 74%,var(--bg));font-size:.9rem;line-height:1.5;padding:8px 0}
+.truth-foot .second{background:color-mix(in srgb,var(--tx) 90%,var(--bg));color:var(--bg);border-color:transparent}
+.truth-end{display:flex;flex-direction:column;flex:1;gap:8px}
+.truth-end .second{margin-top:auto;align-self:start}
+.truth-card.up{animation:truth-deal .45s var(--out-ease)}
+@keyframes truth-deal{from{transform:translateY(9px) scale(.955)}}
+.truth-card.leave{z-index:2;animation:truth-leave .44s cubic-bezier(.5,.05,.8,.5) forwards;pointer-events:none}
+.truth-card.leave .truth-wipe{animation:none}
+@keyframes truth-leave{50%{opacity:1}to{transform:translateX(-64%) rotate(-8deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.truth-card,.truth-wipe,.truth-answer{animation:none!important}}
+@media(min-width:860px){
+  .faq-list{margin:0}
+  .faq-list .knot{right:-46px;top:34px}
+  .faq-list .out{top:auto;bottom:0}
+  .deck{max-width:none}
+  .truth-card{padding:32px 34px 28px}
+  .truth-card h3{font-size:1.65rem}
+}

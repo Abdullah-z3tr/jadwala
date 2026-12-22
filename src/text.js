@@ -9,6 +9,30 @@ export const HABIT = {
 export const REASON = { health: 'الصحة', money: 'الفلوس', family: 'الأهل', fitness: 'اللياقة', freedom: 'الحرية' };
 export const TRIGGER = { stress: 'توتر', meal: 'بعد القهوة أو الأكل', bored: 'ملل', friends: 'جلسة شباب' };
 
+/* the moment of craving */
+export const HUSH = {
+  in: 'خذ نفس', out: 'طلّعه بهدوء', how: 'خذ نفس أربع ثواني، وطلّعه ست ثواني.', passed: 'عدّت الرغبة', ask: 'وش كان سببها؟',
+  ways: { breathe: 'نتنفّس', do: 'أشغل نفسي', play: 'ألعب', tell: 'أكلّم صاحبي' },
+  tell: habit => `السلام عليكم. جاتني رغبة في ${HABIT[habit].the} الحين، كلّمني شوي لين تعدّي.`,
+  most: { stress: 'وقت التوتر', meal: 'بعد القهوة أو الأكل', bored: 'وقت الملل', friends: 'في جلسات الشباب' },
+};
+/* one list for a craving with no known cause: the first ideas of every cause, each idea once */
+export const anyIdea = habit => { const out = []; for (let i = 0; i < 6; i++) for (const k of ['stress', 'bored', 'meal', 'friends']) { const x = SWAP[k][habit][i]; if (x && !out.some(o => o[0] === x[0])) out.push(x); } return out; };
+
+/* the small game */
+const few = n => { const m = n % 100; return m >= 3 && m <= 10; };
+export const GAME = {
+  lead: 'كل ما طلعت لك رغبة، نط فوقها. لعبة خفيفة تشغل يدك وبالك لين تعدّي.', how: 'كل ما طلعت لك وحدة منها، نط فوقها.', tap: 'اضغط في أي مكان وابدأ. وطوّل الضغطة لو كانت عالية.',
+  unit: n => few(n) ? 'رغبات عدّيتها' : 'رغبة عدّيتها', cheer: ['عشر رغبات وراك', 'عشرين، والجو بدا يصفى', 'ثلاثين، نفسك طويل', 'أربعين، ما أحد يلحقك', 'كمّل، الطريق لك'],
+};
+export const passedText = n => n === 0 ? 'أول محاولة، عادي' : n === 1 ? 'عدّيت رغبة وحدة' : n === 2 ? 'عدّيت رغبتين' : `عدّيت ${n} ${few(n) ? 'رغبات' : 'رغبة'}`;
+export const stoppedText = by => by ? `${by === 'vape' || by === 'dzrt' ? 'وقفك' : 'وقفتك'} ${HABIT[by].the}.` : '';
+/* what helps with that habit outside the game, taken from the same list as the craving screen */
+export const tryText = (by, r = Math.random()) => { const list = by ? anyIdea(by).filter(o => o[0] !== PLAY[0]).slice(0, 8) : []; return list.length ? `ولو جاتك صدق: ${list[Math.floor(r * list.length)][0]}` : ''; };
+
+/* the six people */
+export const FACE = { fahd: 'فهد', turki: 'تركي', saad: 'سعد', majed: 'ماجد', yaser: 'ياسر', saleh: 'صالح' };
+
 /* what a year of it would buy: [price, thing, drawing]. Checked December 2026, sources in docs/4:
    phone 1,400 to 1,900 and 3,799, laptop 4,999, PS5 about 2,800 to 3,030, a year at a gym 2,996, Abha (return flight about 640, room about 250 a night),
    Georgia with flight from 2,500, Istanbul (return flight 1,250 to 2,100, room about 250 a night), domestic Hajj 8,092 to 10,366 before transport, cheapest new car 37,375 */
@@ -59,10 +83,20 @@ export const SWAP = {
   },
 };
 
-const TELL = ['خبّر واحد تثق فيه', 'صديق أو أحد من أهلك، يسأل عنك ويوقف معك وقت الرغبة.'], AWAY = 'في البيت والسيارة والجيب. اللي مو قدامك أسهل تقول له لا.';
-export const rules = habit => habit === 'soda'
-  ? [['خل الموية هي القريبة', 'حطها في الثلاجة وعلى المكتب وفي السيارة. القريب من يدك هو اللي بتشربه.'], ['جهّز بديلك من بدري', 'موية فوّارة بالليمون أو شاي بارد بدون سكر، وخلها قدامك وقت الأكل.'], TELL]
-  : [[habit === 'dzrt' ? 'خل العلبة بعيدة عن يدك' : 'خلها بعيدة عن يدك', AWAY], ['خفف الضغط أول الأيام', 'أول الأيام أصعبها، وبعدها تخف. نم بدري، واشرب موية، وأجّل المشاوير الثقيلة.'], TELL];
+/* what to get ready before the first two weeks. Each step: t = title, x = why, go = the button, ok = after it is done */
+const TELL = { t: 'خبّر واحد تثق فيه', x: 'صديق أو أحد من أهلك، يسأل عنك ويوقف معك وقت الرغبة. وهذي رسالة جاهزة:', go: 'أرسل الرسالة', ok: 'فيه واحد يعرف، ويسأل عنك.' };
+export const steps = habit => ({
+  away: habit === 'soda'
+    ? { t: 'خلها بعيدة عن يدك', x: 'لا تخزّنها في البيت ولا في السيارة. اللي مو قدامك أسهل تقول له لا.', go: 'أبعدتها', ok: 'مو قدامك، ولا في ثلاجتك.' }
+    : { t: habit === 'dzrt' ? 'خل العلبة بعيدة عن يدك' : 'خلها بعيدة عن يدك', x: 'طلّعها من البيت والسيارة والجيب. اللي مو قدامك أسهل تقول له لا.', go: 'أبعدتها', ok: 'مو في جيبك، ولا قدامك.' },
+  ease: habit === 'soda'
+    ? { t: 'جهّز بديلك من بدري', x: 'موية فوّارة بالليمون أو شاي بارد بدون سكر. حطها قدامك وقت الأكل، لأن القريب من يدك هو اللي بتشربه.', go: 'جهّزته', ok: 'بديلك جاهز قدامك.' }
+    : { t: 'خل الموية قدامك', x: 'أول الأيام أصعبها، وبعدها تخف. اشرب موية، ونم بدري، وأجّل المشاوير الثقيلة.', go: 'جهّزتها', ok: 'كاسك قدامك.' },
+  tell: TELL,
+});
+const LEAVE_IT = { cig: 'أتركها', vape: 'أتركه', shisha: 'أتركها', dzrt: 'أتركه', soda: 'أتركها' };
+export const letter = (habit, slow) => `السلام عليكم. قررت ${slow ? `أخفف ${HABIT[habit].the} لين ${LEAVE_IT[habit]}` : `أترك ${HABIT[habit].the}`}. أبيك تسأل عني أول أسبوعين، ولو شفتني متضايق كلّمني.`;
+export const readyWord = n => n === 0 ? 'ثلاث أشياء تسويها مرة وحدة قبل ما تبدأ.' : n === 1 ? 'باقي لك شيئين.' : n === 2 ? 'باقي لك شي واحد.' : 'كذا أنت جاهز لأول أسبوعين.';
 
 export const STAGE = {
   m20: ['بعد 20 دقيقة', 'نبض القلب وضغط الدم ينزلون.'], h12: ['بعد 12 ساعة', 'أول أكسيد الكربون في الدم يرجع طبيعي.'],
@@ -70,13 +104,27 @@ export const STAGE = {
 };
 
 /* sources: cochrane.org/CD013183, NHS withdrawal page, NHS and WHO on vaping (links in docs/4) */
-export const FAQ = [
-  ['لو زلّيت يوم، وش أسوي؟', 'اضغط «زلّيت اليوم» وكمّل من بكرة. عدّاد الأيام المتتالية يبدأ من جديد، ومبلغك ومجموع أيامك ما يروحون. يوم واحد ما يمسح اللي سويته.'],
-  ['هل الترك التدريجي ينفع؟', 'إيه. مراجعة علمية جمعت 51 دراسة عن ترك السجائر، ولقت إن نتيجة التدريجي قريبة من الترك مرة وحدة. اختر اللي يناسبك. ولو تدخن، اسأل الطبيب أو الصيدلي عن بدائل النيكوتين، ممكن تساعدك.'],
-  ['متى تخف الرغبة؟', 'مع النيكوتين، الأعراض تكون أقوى في أول أسبوع، خصوصاً أول 3 أيام. وبالمتوسط تستمر 3 إلى 4 أسابيع وهي تخف. والرغبة نفسها تجي وتروح، فأشغل نفسك لين تعدّي.'],
-  ['وش أسوي في الجلسات مع الشباب؟', 'قل لهم من البداية إنك موقف، واقعد جنب اللي ما يدخن، وخل في يدك شي تشربه. ولو تقدر، خفف أول الأسابيع من الجلسات اللي تفتح نفسك عليها.'],
-  ['هل الفيب أخف من الدخان؟', 'هيئة الصحة البريطانية تقول إن ضرره أقل من السجائر، بس ما يخلو من الضرر، وما تنصح فيه اللي ما يدخن. ومنظمة الصحة العالمية تقول إن الأسلم تبتعد عن الاثنين.'],
-];
+/* «صح ولا غلط؟»: sayings people repeat, each with the page its answer comes from (all listed in docs/4). [saying, true or not, why, source, page] */
+const CDC = 'مركز مكافحة الأمراض الأمريكي', NHS = 'هيئة الصحة البريطانية', WHO = 'منظمة الصحة العالمية', COCHRANE = 'مراجعات كوكرين', BMJ = 'المجلة الطبية البريطانية';
+const SAID = {
+  one: ['وحدة في اليوم ما تضر.', 0, 'مراجعة 141 دراسة لقت إن زيادة خطر القلب على الرجّال اللي يدخن وحدة قريبة من نص اللي على مدخن علبة كاملة.', BMJ, 'https://www.bmj.com/content/360/bmj.j5855'],
+  again: ['أغلب اللي تركوا التدخين جرّبوا أكثر من مرة.', 1, 'فلو رجعت له مرة، ما ضاع تعبك. كل محاولة تعرّفك وش يناسبك.', CDC, 'https://www.cdc.gov/tobacco/hcp/patient-care/'],
+  calm: ['السيجارة تهدّي الأعصاب.', 0, 'تهدّي نقص النيكوتين اللي سببته هي، ويرجع بعد شوي. ومراجعة 102 دراسة لقت القلق والتوتر يخف أكثر عند اللي يتركون.', COCHRANE, 'https://www.cochrane.org/CD013522'],
+  late: ['لو تركته وعمرك 40، تكسب حول 9 سنين.', 1, 'هذا الفرق في متوسط العمر المتوقع عن اللي يكمّل. وفي الثلاثين حول 10، وحتى في الستين 3.', WHO, 'https://www.who.int/news-room/questions-and-answers/item/tobacco-health-benefits-of-smoking-cessation'],
+  vapour: ['اللي يطلع من الفيب بخار موية بس.', 0, 'ممكن يكون فيه نيكوتين ومواد تسبب السرطان ومعادن مثل النيكل والرصاص، وتوصل عمق الرئة.', CDC, 'https://www.cdc.gov/tobacco/e-cigarettes/about.html'],
+  less: ['الفيب أخف ضرر من السجائر.', 1, 'ضرره أقل، بس ما يخلو منه. ولو ما تدخن أصلاً، لا تبدأ فيه.', NHS, 'https://www.nhs.uk/better-health/quit-smoking/ready-to-quit-smoking/vaping-to-quit-smoking/vaping-myths-and-the-facts/'],
+  young: ['المراهق يتحمّل النيكوتين أحسن من الكبير.', 0, 'بالعكس، مخ المراهق لسا ينمو، والنيكوتين يضر هالنمو.', CDC, 'https://www.cdc.gov/tobacco/e-cigarettes/about.html'],
+  taper: ['تقدر تترك الفيب شوي شوي.', 1, 'نزّل تركيز النيكوتين وباعد بين المرات. ولو كنت تدخن قبله، خفف وأنت واثق إنك ما ترجع للسجائر.', NHS, 'https://www.nhs.uk/better-health/quit-smoking/vaping-to-quit-smoking/'],
+  hour: ['جلسة شيشة أخف من سيجارة.', 0, 'في ساعة وحدة تسحب حول 90 لتر دخان. السيجارة كلها نص لتر تقريباً.', CDC, 'https://www.cdc.gov/tobacco/other-tobacco-products/hookahs.html'],
+  near: ['اللي جالس معهم وما يشيّش ممكن يضره دخانها.', 1, 'دخان الجلسة يجي من المعسل ومن الفحم مع بعض، والاثنين فيهم مواد تضر.', CDC, 'https://www.cdc.gov/tobacco/other-tobacco-products/hookahs.html'],
+  water: ['موية الشيشة تنظّف الدخان.', 0, 'حتى بعد ما يمر الدخان على الموية، تبقى فيه مواد سامة بنسبة عالية.', CDC, 'https://www.cdc.gov/tobacco/other-tobacco-products/hookahs.html'],
+  pouch: ['أكياس النيكوتين تسبب إدمان حتى بدون ورق تبغ.', 1, 'لأن اللي يسبب الإدمان هو النيكوتين نفسه، وهو موجود فيها.', CDC, 'https://www.cdc.gov/tobacco/nicotine-pouches/index.html'],
+  cure: ['أكياس النيكوتين علاج معتمد لترك التدخين.', 0, 'هيئة الغذاء والدواء الأمريكية ما اعتمدتها. المعتمد عندها 7 أدوية، منها لصقات وعلكة النيكوتين. اسأل الصيدلي عنها.', CDC, 'https://www.cdc.gov/tobacco/nicotine-pouches/index.html'],
+  can: ['علبة كولا وحدة تعدّي حد السكر ليومك كله.', 1, 'فيها 35 غرام سكر، والحد 30 غرام في اليوم.', NHS, 'https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/how-to-cut-down-on-sugar-in-your-diet/'],
+  juice: ['العصير الطبيعي ما ينحسب من السكر.', 0, 'سكره يدخل في نفس الحد، حتى لو ما أضفت له شي. الفاكهة وهي كاملة ما تنحسب.', NHS, 'https://www.nhs.uk/live-well/eat-well/food-types/how-does-sugar-in-our-diet-affect-our-health/'],
+};
+export const TRUTH = { cig: ['one', 'late', 'calm', 'again'], vape: ['vapour', 'less', 'young', 'taper'], shisha: ['hour', 'near', 'water', 'again'], dzrt: ['cure', 'pouch', 'young'], soda: ['juice', 'can'] };
+export const sayings = habit => TRUTH[habit].map(k => SAID[k]);
 
 export const SCENES = [
   ['عادة وحدة، وتتركها على راحتك', 'سجائر، فيب، شيشة، دزرت، أو مشروبات غازية.'],
@@ -89,10 +137,14 @@ export const SCENES = [
 
 /* ---------- dates and counting words ---------- */
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-export const LETTERS = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+export const dayMonth = t => { const d = new Date(t); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 export const dayName = t => DAYS[new Date(t).getDay()];
 export const dateText = t => { const d = new Date(t); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 export const timeText = t => { const d = new Date(t), h = d.getHours(), m = d.getMinutes(); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'صباحاً' : 'مساءً'}`; };
+/* "20 إلى 26 ديسمبر", or both months when the week crosses into the next one */
+export const rangeText = (a, b) => { const x = new Date(a), y = new Date(b); return x.getMonth() === y.getMonth() ? `${x.getDate()} إلى ${y.getDate()} ${MONTHS[y.getMonth()]}` : `${x.getDate()} ${MONTHS[x.getMonth()]} إلى ${y.getDate()} ${MONTHS[y.getMonth()]}`; };
+export const weekName = n => n === 0 ? 'هذا الأسبوع' : n === 1 ? 'الأسبوع الماضي' : n === 2 ? 'قبل أسبوعين' : n <= 10 ? `قبل ${n} أسابيع` : `قبل ${n} أسبوع`;
+export const countWeek = (kept, open) => kept === 0 ? 'الجدول ينتظر أول ختم.' : kept === open ? `ملتزم بكل يوم إلى الآن: ${daysWord(kept)}.` : `التزمت ${daysWord(kept)} من ${open}.`;
 export const yearWord = n => n === 1 ? 'سنة وحدة' : n === 2 ? 'سنتين' : n <= 10 ? `${n} سنين` : `${n} سنة`;
 export const daysWord = n => n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n >= 3 && n <= 10 ? `${n} أيام` : `${n} يوم`;
 export const andList = a => a.length < 2 ? a.join('') : a.length === 2 ? `${a[0]} و${a[1]}` : `${a[0]} و${a[1]} و${a[2]}`;
@@ -120,3 +172,14 @@ export const WORDS = [
 
 /* the moving strip under the first screen: what comes back to you [drawing, word] */
 export const BACK = [['heart', 'صحتك'], ['coin', 'فلوسك'], ['home', 'أهلك'], ['wind', 'نَفَسك'], ['shoe', 'لياقتك'], ['clock', 'وقتك'], ['moon', 'نومك'], ['birds', 'حريتك'], ['wave', 'راحة بالك']];
+
+/* what the character says when it is touched, or once when the page opens */
+export const ACTS = { start: 'ابدأ خطتي', mark: 'أسجّل يومي', play: 'ألعب «عدّها»', me: 'أغيّر شخصيتي' };
+export const talk = (s, t, today) => {
+  const p = s.plan, m = s.marks[today];
+  if (!p) return ['وش رايك نبدأ؟ ثلاث أسئلة وتطلع لك خطتك.', ['start', 'play', 'me']];
+  if (t < p.start) return [`خطتك تبدأ ${dateText(p.start)}.`, ['play', 'me']];
+  if (!m) return ['كيف كان يومك؟', ['mark', 'play', 'me']];
+  return [m === 'ok' ? 'يومك مسجّل، كفو عليك.' : 'بكرة يوم جديد، وأنا معك.', ['play', 'me']];
+};
+export const hail = (name, t) => `${new Date(t).getHours() < 12 ? 'صباح الخير' : 'مساء الخير'}${name ? ' يا ' + name : ''}.`;

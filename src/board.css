@@ -1,0 +1,47 @@
+/* The dashboard's flat picture and its numbers. No outlines, no depth: a few quiet shapes of one colour family */
+.plan-side{margin-top:26px;container-type:inline-size}
+/* big letters on a small phone: the number gets its own sky above the pile */
+@container (max-width:17.5rem){.scene{height:300px!important}.scene .stones{height:200px}.scene .main b{font-size:3.2rem}}
+.scene{position:relative;height:214px;border-radius:26px;overflow:hidden;background:color-mix(in srgb,var(--go) 9%,var(--bg))}
+.stones{position:absolute;left:0;bottom:0;height:100%;width:auto;overflow:visible}
+.stones .disc{fill:color-mix(in srgb,var(--go) 17%,var(--bg))}
+.stones .soil{fill:color-mix(in srgb,var(--go) 25%,var(--bg))}
+.stones .hint{fill:color-mix(in srgb,var(--go) 38%,var(--bg))}
+.pile-now path{fill:color-mix(in srgb,var(--go) calc(46% + var(--i)*5%),var(--bg));transition:fill .5s ease-out}
+.pile-now g:nth-of-type(even) path{fill:color-mix(in srgb,var(--tx) calc(var(--stone,38%) + var(--i)*3%),var(--bg))}
+[data-theme=light] .stones{--stone:22%}
+/* a touch makes the pile rock, the top stones most */
+.sway g{animation:rock .95s ease-in-out;--m:calc(var(--i)*var(--i)*.13px)}
+@keyframes rock{0%,100%{transform:none}22%{transform:translateX(var(--m))}52%{transform:translateX(calc(var(--m)*-.62))}78%{transform:translateX(calc(var(--m)*.26))}}
+.pile-now g[data-top="1"] path{fill:var(--go)}
+.far-pile path{fill:color-mix(in srgb,var(--go) calc(38% - var(--i)*5%),var(--bg))}
+.pile-now g[data-on]{transition:transform .7s var(--spring),opacity .3s ease-out}
+.pile-now g[data-on="0"]{opacity:0;transform:translateY(-46px)}
+.scene .main{position:absolute;right:24px;top:20px;text-align:right}
+.scene .main b{font-size:3.7rem;line-height:1.12}
+.scene .main b.soon{font-size:1.25rem;line-height:1.5;white-space:normal;max-width:9.5rem}
+.scene .main>span{color:color-mix(in srgb,var(--tx) 74%,var(--bg))}
+.scene .key{position:absolute;right:24px;bottom:9px;font-size:.86rem;color:color-mix(in srgb,var(--tx) 74%,var(--bg))}
+.pair-flat{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.pair-flat b.soon{font-size:1.05rem;line-height:1.5;white-space:normal}
+.bar-goal{margin-top:24px}
+.bar-goal p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px}
+.bar-goal p span:first-child{overflow-wrap:anywhere}
+.bar-goal p>span:last-child{color:var(--sec)}
+/* the road to the goal: one thick flat bar, and the saved riyals roll along it */
+.bar-goal>div{height:16px;border-radius:8px;background:color-mix(in srgb,var(--go) 16%,var(--bg));margin-top:16px;position:relative}
+.bar-goal>div>i{position:absolute;inset:0 0 0 auto;border-radius:8px;width:calc(16px + (100% - 16px)*var(--s));background:color-mix(in srgb,var(--go) 72%,var(--bg));transition:width .9s var(--out-ease)}
+.bar-goal b{position:absolute;inset:0 14px;transform:translateX(calc(var(--s)*-100%));transition:transform .9s var(--out-ease)}
+.bar-goal b i{position:absolute;right:-14px;top:-6px;width:28px;height:28px;border-radius:50%;background:var(--tx);color:var(--bg);display:grid;place-items:center}
+.bar-goal b .sar{width:13px;height:14px;margin:0;fill:var(--bg)}
+.act-row .quiet,.quiet.edit{background:color-mix(in srgb,var(--tx) 7%,var(--bg));color:color-mix(in srgb,var(--tx) 80%,var(--bg));border-radius:999px;padding:8px 20px}
+.act-row .quiet:hover,.quiet.edit:hover{background:color-mix(in srgb,var(--tx) 12%,var(--bg));color:var(--tx)}
+@media(min-width:860px){
+  .plan-side{margin-top:0}
+  .scene{height:270px}
+  .scene .main{right:32px;top:28px}
+  .scene .main b{font-size:5rem}
+  .scene .key{right:32px;bottom:14px}
+  .pair-flat{margin-top:28px}.pair-flat b{font-size:1.9rem}
+  .bar-goal{margin-top:28px}
+}

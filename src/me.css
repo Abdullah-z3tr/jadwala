@@ -1,0 +1,100 @@
+/* the person who stays with the visitor */
+.face{position:relative;display:block;aspect-ratio:184/212}
+.face img,.face canvas{position:absolute;inset:0;width:100%;height:100%;-webkit-user-select:none;user-select:none;pointer-events:none}
+.face canvas{opacity:0}
+.face[data-on="1"] canvas{opacity:1}
+.face[data-on="1"] img{opacity:0;transition:opacity 0s .05s}
+
+/* top left: the account. The head comes out of the disc, the shoulders stay inside it */
+.me-btn{position:relative;width:48px;height:48px;border-radius:50%;flex:none;margin-top:-2px}
+.me-btn::before{content:"";position:absolute;inset:8px 4px 0;border-radius:50%;background:color-mix(in srgb,var(--go) 34%,var(--bg));transition:background-color .3s ease-out}
+@media(hover:hover){.me-btn:hover::before{background:color-mix(in srgb,var(--go) 52%,var(--bg))}}
+.me-btn .face{position:absolute;left:50%;bottom:-3px;width:44px;margin-left:-22px;-webkit-mask:radial-gradient(20px 20px at 50% calc(100% - 23px),#000 98%,#0000) bottom/100% 23px no-repeat,linear-gradient(#000,#000) top/100% calc(100% - 23px) no-repeat;mask:radial-gradient(20px 20px at 50% calc(100% - 23px),#000 98%,#0000) bottom/100% 23px no-repeat,linear-gradient(#000,#000) top/100% calc(100% - 23px) no-repeat}
+
+/* bottom left: always there, standing behind the edge of the screen */
+.dock{position:fixed;z-index:15;left:10px;bottom:0;display:flex;flex-direction:row-reverse;align-items:flex-end;gap:2px;transition:transform .5s var(--out-ease),opacity .3s ease-out;pointer-events:none}
+.dock[data-off="1"]{transform:translateY(130%);opacity:0;visibility:hidden}
+/* whatever passes under the person melts into the page first */
+.dock::before{content:"";position:absolute;z-index:-1;left:-10px;bottom:0;width:min(100vw,340px);height:170px;background:radial-gradient(100% 100% at 22% 100%,var(--bg) 34%,color-mix(in srgb,var(--bg) 70%,transparent) 58%,transparent 82%)}
+.dock>*{pointer-events:auto}
+.buddy{position:relative;width:92px;height:78px;border-radius:40px 40px 0 0;overflow:visible;transition:height .55s var(--spring)}
+.buddy .face{position:absolute;left:0;top:0;width:92px;filter:drop-shadow(0 -2px 10px rgb(0 0 0/.18));transition:transform .4s var(--spring);animation:breathe 4.6s ease-in-out infinite alternate}
+.dock[data-up="1"] .buddy{height:96px}
+.buddy:active .face{transform:translateY(4px) scale(.985)}
+.buddy:focus-visible{outline-offset:2px}
+@keyframes breathe{from{translate:0 1.4px}to{translate:0 -1px}}
+.bubble{position:absolute;left:14px;bottom:calc(100% + 10px);width:max-content;max-width:min(17.5rem,calc(100vw - 40px));background:color-mix(in srgb,var(--go) 26%,var(--bg));color:var(--tx);border-radius:20px 20px 20px 5px;padding:13px 16px;box-shadow:0 10px 30px rgb(0 0 0/var(--shade,.34));line-height:1.6;transform-origin:14% 110%;animation:bubble .42s var(--spring)}
+.bubble::after{content:"";position:absolute;left:22px;bottom:-9px;width:20px;height:11px;background:inherit;clip-path:path("M0 0H20C13 1.500 6 5 3 11C3.500 7 2.500 3 0 0z")}
+.bubble[data-out="1"]{animation:bubble-out .2s ease-in both}
+.bubble p{font-weight:600}
+.bubble-act{display:grid;gap:6px;margin-top:10px}
+.bubble-act button{min-height:44px;padding:6px 14px;border-radius:12px;text-align:right;background:color-mix(in srgb,var(--bg) 46%,transparent);font-weight:600;transition:background-color .25s ease-out,transform .3s var(--spring)}
+@media(hover:hover){.bubble-act button:hover{background:color-mix(in srgb,var(--bg) 66%,transparent)}}
+.bubble-act button:first-child{background:var(--go);color:var(--on-go)}
+@keyframes bubble{from{opacity:0;transform:scale(.7) translateY(12px)}}
+@keyframes bubble-out{to{opacity:0;transform:scale(.88) translateY(8px)}}
+
+/* the window: who I am */
+.tabs{display:flex;gap:4px;flex:1;padding-right:11px}
+.tabs button{position:relative;min-height:48px;padding:4px 12px;font-size:1.2rem;font-weight:600;color:var(--sec);transition:color .3s ease-out}
+.tabs button:first-child{margin-right:-12px}
+.tabs button::after{content:"";position:absolute;inset:auto 12px 5px;height:2.5px;border-radius:3px;background:var(--go);transform:scaleX(0);transition:transform .45s var(--out-ease)}
+.tabs [aria-selected=true]{color:var(--tx)}
+.tabs [aria-selected=true]::after{transform:none}
+.who{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 14px;margin:14px -24px 0;padding:0 24px;background:linear-gradient(to top,color-mix(in srgb,var(--go) 24%,var(--bg)),color-mix(in srgb,var(--go) 9%,var(--bg)));overflow:hidden}
+.who .face{width:min(172px,43vw);margin-bottom:-18px;margin-left:-12px}
+.who-words{padding:22px 0 20px;align-self:center}
+.who label{display:block;color:var(--sec);font-size:.95rem;margin-bottom:6px}
+.who input{width:100%;min-height:50px;background:var(--bg);border:1.5px solid transparent;border-radius:14px;padding:6px 14px;font-size:max(16px,1.1rem);font-weight:600;transition:border-color .3s ease-out}
+.who input:focus{border-color:var(--go);outline:none}
+.who input::placeholder{color:var(--sec);font-weight:400}
+.who-line{margin-top:10px;color:var(--sec);font-size:.95rem;line-height:1.6}
+.people{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:18px -8px 0}
+.person{display:grid;justify-items:center;gap:6px;padding:6px 0 4px;border-radius:14px;color:var(--sec);font-size:.92rem;line-height:1.4}
+.disc{position:relative;width:min(100%,58px);aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--sec) 20%,var(--bg));box-shadow:0 0 0 0 var(--go);transition:background-color .3s ease-out,box-shadow .3s ease-out}
+.disc img{position:absolute;left:4%;bottom:0;width:92%;height:auto;-webkit-mask:radial-gradient(circle at 50% 46%,#000 49.500%,#0000 50.500%) bottom/100% 100% no-repeat;mask:none;clip-path:inset(-20% 0 0 0 round 0 0 48% 48%);-webkit-mask:none;transition:transform .5s var(--spring);transform-origin:50% 100%}
+@media(hover:hover){.person:hover img{transform:scale(1.07)}}
+.person[aria-checked=true]{color:var(--tx);font-weight:600}
+.person[aria-checked=true] .disc{background:color-mix(in srgb,var(--go) 42%,var(--bg));box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--go)}
+.person[aria-checked=true] img{transform:scale(1.09)}
+.mine{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 4px;text-align:center}
+.mine div+div{border-right:1.5px solid color-mix(in srgb,var(--sec) 24%,transparent)}
+.mine b{display:block;font-size:1.4rem;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mine span{color:var(--sec);font-size:.92rem}
+.settings .rows .row:last-of-type{border-bottom:0}
+.when{padding:18px 0 16px;border-bottom:1.5px solid color-mix(in srgb,var(--sec) 24%,transparent)}
+.when h3{font-size:1.05rem}
+.when ul{display:grid;gap:6px;margin-top:8px}
+.when li{display:grid;grid-template-columns:minmax(0,9.6rem) 1fr 1.4rem;align-items:center;gap:12px;color:color-mix(in srgb,var(--tx) 80%,var(--bg));font-size:.95rem;line-height:1.6}
+.when i{height:10px;border-radius:5px;background:color-mix(in srgb,var(--go) 13%,var(--bg));overflow:hidden}
+.when b{display:block;height:100%;border-radius:5px;background:color-mix(in srgb,var(--go) 58%,var(--bg));width:calc(var(--s)*100%)}
+.when li:first-child b{background:var(--go)}
+.when em{font-style:normal;text-align:left;font-variant-numeric:tabular-nums}
+.card-out canvas{display:block;height:min(52vh,430px);width:auto;margin:0 auto;border-radius:18px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--tx) 14%,transparent)}
+.card-out p{text-align:center;margin-top:12px;color:var(--sec)}
+.times{display:flex;gap:8px;align-items:center}
+.times select{min-height:44px;border-radius:14px;border:1.5px solid var(--edge-line);background:var(--bg);padding:4px 12px;font-size:max(16px,1rem)}
+@media(min-width:860px){
+  .dock{left:max(20px,calc(var(--edge)*.22));gap:8px}
+  .buddy{width:136px;height:122px}.buddy .face{width:136px}
+  .dock[data-up="1"] .buddy{height:142px}
+    .bubble{left:24px}
+  .who{margin:14px -32px 0;padding:0 32px}
+  .who .face{width:186px}
+}
+@media(max-width:359px){.people{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){.buddy .face{animation:none}.bubble{animation-name:show!important}}
+
+/* the last thing on the page: one line for an idea */
+.suggest{width:min(100%,21rem);margin-top:4px}
+.suggest-box{display:flex;align-items:flex-end;background:color-mix(in srgb,var(--sec) 13%,var(--bg));border:1.5px solid transparent;border-radius:15px;transition:border-color .3s ease-out,background-color .3s ease-out}
+.suggest-box:focus-within{border-color:color-mix(in srgb,var(--go) 75%,transparent)}
+.suggest textarea{flex:1;min-width:0;display:block;resize:none;background:none;border:0;outline:none;padding:9px 14px 9px 0;font-size:max(16px,.95rem);line-height:1.6;max-height:9.2rem;color:var(--tx);overflow-y:auto;scrollbar-width:none}
+.suggest textarea::placeholder{color:var(--sec);opacity:1}
+.suggest button{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--sec);transition:color .3s ease-out,transform .3s var(--spring)}
+.suggest .has button{color:var(--go)}
+.suggest button .icon-svg{width:20px;height:20px;transition:transform .5s var(--out-ease),opacity .3s ease-out}
+.suggest[data-st=busy] button .icon-svg{transform:translate(-9px,5px);opacity:.35}
+.suggest[data-st=sent] button .icon-svg{animation:sent .7s var(--out-ease)}
+.suggest p{min-height:1.7rem;margin-top:4px;padding-right:2px;color:var(--tx);font-size:.95rem;line-height:1.7rem}
+@keyframes sent{0%{transform:translate(-9px,5px);opacity:.35}40%{transform:translate(-26px,15px);opacity:0}41%{transform:translate(14px,-8px);opacity:0}100%{transform:none;opacity:1}}

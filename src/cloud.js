@@ -1,7 +1,7 @@
 /* The optional account: a code by email, and one row per person in Supabase (table "progress").
    The key below is the public one. It is meant to be in the page: the database itself lets each person reach only their own row. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { VERSION, clean, fresh, real } from './logic.js';
+import { STEPS, TRIGGERS, VERSION, clean, device, fresh, real } from './logic.js';
 
 const URL_ = 'https://fmuxzokrtsibpbsltyve.supabase.co', PUBLIC_KEY = 'sb_publishable__e06arduJ-Fg-aNlSsERpA_d8IOEsiY';
 const KEY = 'jadwala_account', ASKED = 'jadwala_login';
@@ -9,22 +9,24 @@ const KEY = 'jadwala_account', ASKED = 'jadwala_login';
 /* ---------- which copy is right? (no network here, covered by the tests) ---------- */
 const sorted = o => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
 /* what travels: the real data, without the look and the sounds, which belong to the device */
-export const pack = s => { const { theme, sound, backup, ...d } = clean(real(s), false); return { ...d, marks: sorted(d.marks) }; };
+export const pack = s => { const { theme, sound, size, backup, ...d } = clean(real(s), false); return { ...d, marks: sorted(d.marks) }; };
 const text = s => JSON.stringify(pack(s));
+/* devices that signed in before a new field existed kept an older text. Read it through today's rules before comparing */
+const renew = base => { if (base == null) return base; try { return text(JSON.parse(base)); } catch { return base; } };
 const empty = s => text(s) === text(fresh());
 const samePlan = (a, b) => !!a.plan && !!b.plan && a.plan.start === b.plan.start && a.plan.method === b.plan.method;
 /* base: the text both sides had the last time they matched, or null on the first sign-in */
 export function decide(base, here, there) {
-  const l = text(here), r = text(there);
+  const l = text(here), r = text(there); base = renew(base);
   if (l === r) return 'same';
   if (base === null) return empty(there) ? 'push' : !here.plan && there.plan ? 'take' : samePlan(here, there) ? 'merge' : there.plan ? 'ask' : 'push';
   if (base === l) return 'take';
   if (base === r) return 'push';
   return samePlan(here, there) ? 'merge' : 'ask';
 }
-export const merge = (here, there) => ({ ...here, marks: sorted({ ...there.marks, ...here.marks }), wins: Math.max(here.wins, there.wins) });
+export const merge = (here, there) => ({ ...here, marks: sorted({ ...there.marks, ...here.marks }), wins: Math.max(here.wins, there.wins), best: Math.max(here.best || 0, there.best || 0), why: Object.fromEntries(TRIGGERS.map(k => [k, Math.max(here.why[k] || 0, there.why[k] || 0)]).filter(p => p[1])), ready: STEPS.filter(k => here.ready.includes(k) || there.ready.includes(k)) });
 /* put data from the account into this device: look and sounds stay, and so does the trial mode */
-export const put = (s, d) => { const mine = { ...clean(d, false), theme: s.theme, sound: s.sound, backup: null }; return s.backup ? { ...s, backup: mine } : mine; };
+export const put = (s, d) => { const mine = { ...clean(d, false), ...device(s), backup: null }; return s.backup ? { ...s, backup: mine } : mine; };
 /* "٤٨٢ ١٩٣" -> "482193" */
 export const digits = t => String(t).replace(/[٠-٩]/g, c => c.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 0x6F0).replace(/\D/g, '');
 
@@ -47,6 +49,9 @@ export const why = e => e.status === 0 ? 'ما قدرنا نوصل للخادم.
   : e.code === 'email_address_not_authorized' ? 'الإرسال لهذا الإيميل مو مفعّل الحين.'
   : e.code === 'otp_expired' || e.status === 403 ? 'الرمز غلط أو انتهى وقته. تأكد منه أو اطلب رمز جديد.'
   : e.code === 'email_address_invalid' || e.code === 'validation_failed' ? 'الإيميل مو مكتوب صح.' : 'صار خطأ من عندنا. جرب بعد شوي.';
+
+/* an idea from the small box at the end of the page. Nothing about the visitor goes with it */
+export const suggest = words => call('/rest/v1/rpc/send_suggestion', { body: { words } });
 
 async function token(acc) {
   const now = get(KEY) || acc;                       /* another tab may have renewed it already */

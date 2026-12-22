@@ -1,0 +1,77 @@
+/* the button for the hard moment: a real push button beside the person */
+.sos{display:flex;align-items:center;height:72px;margin:0 0 calc(4px + env(safe-area-inset-bottom)) -14px;animation:rise .5s ease-out}
+.sos-cap{width:88px;height:76px;flex:none;background:url(img/push.avif) 0 0/600% 100% no-repeat;transition:background-position .15s steps(5,end)}
+.sos:active .sos-cap,.sos[data-down="1"] .sos-cap{background-position:100% 0}
+.sos-word{display:grid;grid-template-columns:1fr;order:-1;margin-left:-13px;transition:grid-template-columns .4s var(--out-ease),opacity .3s ease-out}
+.sos-word>b{overflow:hidden;white-space:nowrap;font-size:.95rem;font-weight:600;line-height:38px;border-radius:19px;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sos-word>b>i{font-style:normal;padding:0 15px 0 20px}
+.dock[data-tuck="1"] .sos-word{grid-template-columns:0fr;opacity:0}
+.sos:focus-visible{border-radius:24px;outline-offset:-2px}
+
+/* it opens from the button itself */
+.hush{animation:hush-in .62s cubic-bezier(.3,.7,.2,1)!important;overflow:hidden}
+.hush[data-out]{animation:hush-out .26s ease-in forwards!important}
+.hush::backdrop{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+@keyframes hush-in{from{clip-path:circle(26px at var(--sx,50%) var(--sy,100%))}to{clip-path:circle(150% at var(--sx,50%) var(--sy,100%))}}
+@keyframes hush-out{from{clip-path:circle(130% at var(--sx,50%) var(--sy,100%))}to{clip-path:circle(0px at var(--sx,50%) var(--sy,100%))}}
+.hush .sheet-in{height:100%;padding:0}
+.hush-in{--say:7.6rem;height:100%;max-width:34rem;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr) var(--say) auto auto;gap:0;transition:grid-template-rows .6s var(--out-ease)}
+.hush-in[data-mode=do]{--say:16.4rem}
+.hush-in[data-mode=won]{--say:16.4rem}
+.hush-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-left:-11px}
+.hush-top p{color:var(--sec)}
+.hush-stage{display:grid;place-items:center;min-height:0;margin:0 -22px}
+.hush-stage>div{position:relative;height:100%;aspect-ratio:360/400;max-width:100%}
+.hush-stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.hush-line{fill:none;stroke:var(--tx);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;animation:hush-draw 1.5s var(--out-ease) .12s backwards}
+@keyframes hush-draw{from{stroke-dashoffset:1}}
+.hush-rays{fill:none;stroke:var(--go);stroke-width:2.6;stroke-linecap:round}
+.hush-me{position:absolute;left:50%;top:49%;width:60%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--go) 9%,transparent)}
+/* the lungs: this disc fills with the breath and empties again */
+.hush-me i{grid-area:1/1;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--go) 62%,var(--bg)),color-mix(in srgb,var(--go) 30%,var(--bg)));will-change:transform}
+.hush-me svg{grid-area:1/1;position:static;width:34%;height:34%;color:var(--tx);z-index:1;animation:hush-draw 1s var(--out-ease) .5s backwards}
+.hush-say{display:grid;min-height:0}
+.hush-say>div{grid-area:1/1;min-width:0;text-align:center;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .22s ease-out,transform .22s ease-out,visibility .22s}
+.hush-say>div[data-on="1"]{opacity:1;visibility:visible;transform:none;transition:opacity .4s ease-out .18s,transform .5s var(--out-ease) .18s,visibility 0s}
+.hush-word{display:grid;font-size:1.75rem;font-weight:600;line-height:1.5}
+.hush-word span{grid-area:1/1;transition:opacity .5s ease-out,transform .6s var(--out-ease)}
+.hush-word span:last-child,[data-in="0"] .hush-word span:first-child{opacity:0;transform:translateY(8px)}
+[data-in="0"] .hush-word span:last-child{opacity:1;transform:none}
+[data-in="0"] .hush-word span:first-child{transform:translateY(-8px)}
+.hush-count{display:flex;justify-content:center;gap:9px;margin-top:8px}
+.hush-count i{width:9px;height:9px;border-radius:50%;background:var(--edge-line);transition:background-color .5s ease-out,transform .5s var(--spring)}
+.hush-count [data-on="1"]{background:var(--go);transform:scale(1.18)}
+.hush-more{min-height:1.75rem;margin-top:8px;color:var(--sec);opacity:0;transition:opacity .4s ease-out}
+.hush-more[data-on="1"]{opacity:1}
+.hush-idea{min-height:6.6rem;display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:16px;text-align:right;animation:idea .45s var(--out-ease)}
+@keyframes idea{from{opacity:0;transform:translateX(-18px)}}
+.hush-idea .art{width:52px;height:52px;stroke-width:1.25;color:var(--go)}
+.hush-idea p{font-size:1.3rem;font-weight:600;line-height:1.65;text-wrap:pretty}
+.hush-do>.second{min-height:44px;padding:6px 20px;margin-top:4px}
+.hush-why{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.hush-why button{min-height:44px;padding:5px 15px;border-radius:22px;background:color-mix(in srgb,var(--sec) 14%,var(--bg));transition:background-color .3s ease-out,color .3s ease-out,transform .3s var(--spring)}
+.hush-why [aria-pressed=true]{background:var(--go);color:var(--on-go);font-weight:600}
+.hush-won h2{font-size:1.75rem}
+.hush-ask{margin-top:14px;font-weight:600}
+.hush-won .hush-why{margin-top:10px}
+.hush-ways{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px -8px 14px;max-height:7rem;transition:opacity .25s ease-out,visibility .3s,max-height .6s var(--out-ease),margin .6s var(--out-ease)}
+.hush-ways[data-off="1"]{opacity:0;visibility:hidden;max-height:0;margin-top:0;margin-bottom:6px}
+.hush-ways button{display:grid;justify-items:center;gap:5px;padding:4px 0;font-size:.95rem;line-height:1.5;color:var(--sec);transition:color .3s ease-out,transform .3s var(--spring)}
+.hush-ways span{width:58px;height:44px;border-radius:22px;display:grid;place-items:center;transition:background-color .3s ease-out,color .3s ease-out}
+.hush-ways .art{width:26px;height:26px;stroke-width:1.8}
+.hush-ways [aria-pressed=true]{color:var(--tx);font-weight:600}
+.hush-ways [aria-pressed=true] span{background:color-mix(in srgb,var(--go) 30%,var(--bg))}
+@media(hover:hover){.hush-ways button:hover{color:var(--tx)}}
+.hush-main{width:100%}
+@media(max-height:640px){.hush-in[data-mode=do],.hush-in[data-mode=won]{--say:15.4rem}.hush-idea{min-height:5.6rem}.hush-idea p{font-size:1.15rem}.hush-ways{margin-bottom:8px}}
+@media(min-width:860px){
+  .sos{height:88px;margin:0 0 14px -10px}.sos-cap{width:104px;height:90px}.sos-word>b{line-height:42px;border-radius:21px}
+  .hush-in{max-width:1080px;padding:26px 48px 40px;grid-template-columns:minmax(0,27rem) minmax(0,1fr);grid-template-rows:auto 1fr var(--say) auto auto 1fr;column-gap:64px}
+  .hush-top{grid-column:1/-1}
+  .hush-stage{grid-column:2;grid-row:2/-1;margin:0}
+  .hush-stage>div{height:min(100%,560px)}
+  .hush-say{grid-column:1;grid-row:3}.hush-ways{grid-column:1;grid-row:4;margin:22px -8px 22px}.hush-main{grid-column:1;grid-row:5}
+  .hush-say>div{text-align:right}.hush-count,.hush-why{justify-content:flex-start}
+  .hush-word{font-size:2.5rem}.hush-won h2{font-size:2.25rem}.hush-idea p{font-size:1.45rem}
+}
+@media(prefers-reduced-motion:reduce){.hush,.hush[data-out],.hush-idea,.sos{animation-name:show!important}.hush-line{animation:none}}

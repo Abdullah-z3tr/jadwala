@@ -1,6 +1,6 @@
 /* The smoke thread. It is measured from the page itself: every <i class="knot" data-k="..."> is a point
    it passes through, in reading order, so phone and desktop share one engine.
-   data-k: source (start) | go (pass, rests there) | coin | week (a row of .bead) | stage (stairs) | curl (a loose loop, like a flourish of the pen) */
+   data-k: source (start) | go (pass, rests there) | coin | days (the .bead of each day, one under the other) | stage (stairs) | curl (a loose loop, like a flourish of the pen) */
 const NS = 'http://www.w3.org/2000/svg';
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const smooth = v => (v = clamp(v), v * v * (3 - 2 * v));
@@ -120,6 +120,10 @@ export function createThread({ page, host, dot, title }) {
       }
       else if (q.k === 'curl') { pen.fall(q.x, q.y, 60).mark('curlIn').curl(wide() ? 34 : 21).mark('curlOut'); }
       else if (q.k === 'coin') { pen.fall(coinAt.x + radius, coinAt.y, coinBox + 70); pen.mark('coinIn').coin(radius).mark('coinOut'); }
+      else if (q.k === 'days') { /* the week stands upright: one bead a day, and a rest at today */
+        const beads = [...q.el.parentNode.querySelectorAll('.bead')].map(b => ({ y: place(b).y + b.offsetHeight / 2, today: b.dataset.today === '1' }));
+        pen.fall(q.x, beads[0].y, 60).mark('weekIn'); beads.forEach(b => { pen.line(q.x, b.y); if (b.today) pen.mark('today'); }); pen.mark('weekOut'); pen.cut();
+      }
       else if (q.k === 'week') {
         const lane = pen.x, y = q.y, beads = [...q.el.parentNode.querySelectorAll('.bead')].map(b => ({ x: place(b).x + b.offsetWidth / 2, today: b.dataset.today === '1' }));
         const end = beads[6].x - 2, r = clamp(end - 6, 14, 24);

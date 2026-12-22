@@ -1,14 +1,19 @@
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
-import { Choice, Icon, IconButton, Money, Num, Rise, Sar, cx } from './ui.jsx';
-import { FAQ, HABIT, LETTERS, NOTES, STAGE, covers, dateText, daysWord, goalWord, rules, timeText, yearWord } from './text.js';
-import { Art, AskArt, Barcode, Cairn, Land, HabitArt, Pile, Scene, Sky, Spark, StageArt, useSway } from './sketch.jsx';
+import { Choice, Icon, IconButton, Money, Num, Rise, Sar, cx, goTo } from './ui.jsx';
+import { HABIT, NOTES, STAGE, covers, dateText, yearWord } from './text.js';
+import { Art, Barcode, Land, Pile, Sky, StageArt, useSway } from './sketch.jsx';
 import { mix } from './thread.js';
-import { HABITS, hasPath, kept, limitToday, quitAt, saved, stageNow, stagesFor, streak, sums, week } from './logic.js';
+import { Stage, shelfItems } from './stage.jsx';
+import { Mark } from './mark.jsx';
+import { MeButton } from './me.jsx';
+import { Suggest } from './suggest.jsx';
+import { hasPath, kept, quitAt, stageNow, stagesFor, sums } from './logic.js';
+import { tint, veils } from './smoke.js';
 
-export const goTo = id => { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+
 
 /* ---------- top bar ---------- */
-export function Bar({ s, habit, patch, open }) {
+export function Bar({ s, habit, now, patch, open }) {
   const [st, set] = useState({ down: false, tuck: false, here: '' }), prev = useRef(0);
   useEffect(() => {
     const f = () => {
@@ -22,7 +27,7 @@ export function Bar({ s, habit, patch, open }) {
   const link = (id, text, act) => <button type="button" aria-current={st.here === id ? 'true' : undefined} onClick={act || (() => goTo(id))}>{text}</button>;
   return <header className="bar" data-down={st.down ? 1 : 0} data-tuck={st.tuck ? 1 : 0} onFocus={() => set(o => o.tuck ? { ...o, tuck: false } : o)}>
     <div className="bar-row">
-      <button type="button" className="logo press" aria-label="جدولة، شرح الموقع" onClick={() => open('explain')} data-own>جدولة</button>
+      <button type="button" className="logo press" aria-label="جدولة، شرح الموقع" onClick={() => open('explain')} data-own><Mark s={s} now={now} /></button>
       <nav className="links" aria-label="أقسام الموقع">
         {link('calc', 'الحاسبة')}
         {link('plan', 'خطتي', s.plan ? null : () => open('start'))}
@@ -31,6 +36,7 @@ export function Bar({ s, habit, patch, open }) {
       <div className="tools">
         <IconButton n="sound" label={s.sound ? 'إيقاف الأصوات' : 'تشغيل الأصوات'} aria-pressed={s.sound} className="speaker" onClick={() => patch({ sound: !s.sound })} />
         <IconButton n="tune" label="الإعدادات" onClick={() => open('settings')} data-own />
+        <MeButton s={s} open={open} />
       </div>
     </div>
   </header>;
@@ -61,9 +67,16 @@ function Note({ body }) {
     <div aria-hidden="true">{list.map((t, i) => <span key={i} data-on={i === at.on ? 1 : i === at.out ? 2 : 0}>{t}</span>)}</div>
   </div>;
 }
+/* clear after thirty committed days */
+function Air({ days }) {
+  const box = useRef(null);
+  useEffect(() => { const t = setTimeout(() => { if (!box.current) return; const rgb = getComputedStyle(document.documentElement).getPropertyValue('--sec').trim(); const [a, , b] = veils(); box.current.replaceChildren(tint(a, rgb), tint(b, rgb)); }, 60); return () => clearTimeout(t); }, []);
+  return <div className="air" ref={box} aria-hidden="true" style={{ opacity: .34 * (1 - Math.min(1, days / 30)) }} />;
+}
 export function Hero({ s, habit, now, open }) {
   const paper = useRef(null); useSway(paper);
   return <section className="hero" id="top" aria-labelledby="title" data-plan={s.plan ? 1 : 0}>
+    <Air days={kept(s.marks)} />
     <Sky now={now} />
     <div className="hero-text">
       <Rise as="h1" id="title">وقف تدفع فلوسك <span key={HABIT[habit].pay} className="swap">{HABIT[habit].pay}..</span> واستثمرها في نفسك</Rise>
@@ -77,8 +90,9 @@ export function Hero({ s, habit, now, open }) {
     <Rise className="receipt-wrap">
       <div className="receipt" ref={paper}>
         <Note body={hasPath(habit) ? 'الرئتين' : 'جسمك'} />
+        {s.plan && <Clock plan={s.plan} now={now} />}
         <dl><div><dt>الحالة</dt><dd>قيد الإلغاء</dd></div><div><dt>المستفيد</dt><dd>أنت</dd></div></dl>
-        <Clock plan={s.plan} now={now} />
+        {!s.plan && <Clock plan={s.plan} now={now} />}
         <Barcode />
       </div>
     </Rise>
@@ -110,9 +124,10 @@ function Covers({ year }) {
 export function Calc({ s, patch, update, open }) {
   const r = sums(s.daily, s.years), p = s.plan, off = p && (p.daily !== s.daily || p.habit !== s.habit), goal = g => patch(o => ({ goal: { ...o.goal, ...g } }));
   return <section className="calc" id="calc" aria-labelledby="calcTitle">
+    <Rise as="h2" id="calcTitle">وش تبي تخفف؟<i className="knot side phone-only" data-k="go" data-n="calc" /></Rise>
+    <Stage habit={s.habit} />
+    <Rise className="shelf-row"><Choice className="shelf" labelledBy="calcTitle" items={shelfItems()} value={s.habit} onPick={habit => patch({ habit })} /></Rise>
     <div className="controls">
-      <Rise as="h2" id="calcTitle">وش تبي تخفف؟<i className="knot side phone-only" data-k="go" data-n="calc" /></Rise>
-      <Rise><Choice className="habits" labelledBy="calcTitle" items={HABITS.map((id, i) => ({ id, label: HABIT[id].name, art: <HabitArt i={i} /> }))} value={s.habit} onPick={habit => patch({ habit })} /></Rise>
       <Slider label="كم تصرف في اليوم؟" value={s.daily} min={5} max={100} text={`${s.daily} ريال في اليوم`} onChange={daily => patch({ daily })}>{s.daily}<Sar /></Slider>
       <Rise className="quick" role="group" aria-label="مبالغ سريعة">{[15, 25, 40].map(n => <button key={n} type="button" className="pick press" aria-label={`${n} ريال في اليوم`} aria-pressed={s.daily === n} onClick={() => patch({ daily: n })}>{n}</button>)}</Rise>
       <Slider label="على كم سنة نحسبها؟" value={s.years} min={1} max={20} text={yearWord(s.years)} onChange={years => patch({ years })}>{yearWord(s.years)}</Slider>
@@ -138,58 +153,6 @@ export function Calc({ s, patch, update, open }) {
   </section>;
 }
 
-/* ---------- dashboard ---------- */
-/* before there is something to count, words stand in for the zero */
-const Stat = ({ label, empty, show, children, className }) => <p className={cx('sum', className)}><b className={show ? undefined : 'soon'}>{show ? children : label}</b><span>{show ? label : empty}</span></p>;
-export function Board({ s, now, mark, open, endDemo }) {
-  const [hit, setHit] = useState(null), stamp = (k, v) => { setHit(v === 'ok' ? { k, n: (hit ? hit.n : 0) + 1 } : null); mark(k, v); };
-  const p = s.plan, on = now >= p.start, money = saved(p, now), run = streak(s.marks), days = week(p, s.marks, now), today = days.find(d => d.today), g = s.goal, share = g.price > 0 ? Math.min(1, money / g.price) : 0;
-  const lim = p.method === 'gradual' && on ? limitToday(p, now) : null;
-  return <section className="plan" id="plan" aria-labelledby="planTitle">
-    <Rise as="h2" id="planTitle">وين وصلت<i className="knot side" data-k="go" data-n="plan" /></Rise>
-    {s.backup && <Rise as="p" className="aside">هذي أيام وهمية للتجربة.<button type="button" className="link press" onClick={endDemo}>رجّع بياناتي</button></Rise>}
-    {on ? <Rise className="stats">
-      <Stat className="main" label="أيام الالتزام المتتالية" empty={today.mark === 'slip' ? 'نبدأ من بكرة' : 'تبدأ مع أول ختم'} show={run > 0}><Num value={run} /></Stat>
-      <Cairn days={kept(s.marks)} beat={hit ? hit.n : 0} />
-      <Stat label="المبلغ الموفّر" empty="أول ريال في الطريق" show={money >= 1}><Money value={Math.floor(money)} /></Stat>
-      <Stat label="الرغبات اللي هزمتها" empty="أول وحدة تنتظرك" show={s.wins > 0}><Num value={s.wins} /></Stat>
-    </Rise> : <Rise as="p" className="lead">خطتك تبدأ {dateText(p.start)}، الساعة {timeText(p.start)}. خذ راحتك لين وقتها.</Rise>}
-    {on && g.price > 0 && <Rise className="bar-goal">
-      <p><span>{g.name ? `هدفك: ${g.name}` : 'هدفك'}</span><span>{goalWord(share)}</span></p>
-      <div role="progressbar" aria-label={g.name || 'هدفك'} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(share * 100)} data-full={share >= 1 ? 1 : 0}><i style={{ '--s': Math.max(.012, share) }} /><b style={{ '--s': share }}><i /></b><svg viewBox="0 0 22 30" aria-hidden="true"><path d="M4 29V2" /><path className="cloth" d="M4 3c5-3 9 3 15 0v11c-6 3-10-3-15 0" /></svg></div>
-    </Rise>}
-    <Rise className="week" role="group" aria-label="أيام هذا الأسبوع">
-      <i className="knot" data-k="week" />
-      {days.map(d => <button key={d.key} type="button" disabled={!d.open} data-mark={d.mark || ''} data-today={d.today ? 1 : 0} onClick={() => stamp(d.key, d.mark ? null : 'ok')} data-own
-        className="day" aria-pressed={d.mark === 'ok'} aria-label={`${dateText(+new Date(d.key + 'T12:00'))}، ${d.mark === 'ok' ? 'ملتزم' : d.mark === 'slip' ? 'زلّة' : d.open ? 'بدون ختم' : 'مقفل'}`}>
-        <span aria-hidden="true">{LETTERS[d.i]}</span><i className="bead" data-today={d.today ? 1 : 0}><Icon n="check" /></i>{hit && hit.k === d.key && d.mark === 'ok' && <Spark key={hit.n} />}
-      </button>)}
-    </Rise>
-    {on && <Rise className="act">
-      <p className="sr-only" role="status">{today.mark === 'ok' ? 'ختمت اليوم' : today.mark === 'slip' ? 'سجّلنا الزلّة. يوم واحد ما يمسح اللي سويته.' : ''}</p>
-      <div className="fold" data-open={today.mark === 'slip' ? 1 : 0}><div><p className="kind">ما عليك، يوم واحد ما يمسح اللي سويته. {kept(s.marks) > 0 && <>مجموعك {daysWord(kept(s.marks))}، و</>}مبلغك محفوظ. كمّل من بكرة.</p></div></div>
-      {lim && today.mark !== 'slip' && <p className="limit">{lim.done ? 'خلصت خطتك التدريجية. من اليوم بدون.' : lim.last ? 'آخر يوم في خطتك، واليوم بدون.' : <>حدّك اليوم <b>{lim.value}<Sar /></b></>}</p>}
-      <div className="act-row">
-        {today.mark === 'ok' ? <p className="done enter"><Icon n="check" />ختمت اليوم. نشوفك بكرة.</p>
-          : today.mark === 'slip' ? null
-          : <button type="button" className="primary press" onClick={() => stamp(today.key, 'ok')} data-own>التزمت اليوم<Icon n="check" /></button>}
-        {today.mark === 'slip' ? <button type="button" className="second press enter" onClick={() => mark(today.key, null)}>تراجع</button>
-          : <button type="button" className="quiet press" onClick={() => mark(today.key, 'slip')}>زلّيت اليوم</button>}
-      </div>
-    </Rise>}
-    <Rise><button type="button" className="quiet press edit" onClick={() => open('start')} data-own>عدّل خطتي</button></Rise>
-    <i className="knot out" data-k="go" data-n="planOut" data-rest="0" />
-  </section>;
-}
-
-/* ---------- rules ---------- */
-export function Rules({ habit }) {
-  return <section className="rules" id="rules" aria-labelledby="rulesTitle">
-    <Rise as="h2" id="rulesTitle">3 قواعد ذهبية لأول أسبوعين<i className="knot side phone-only" data-k="go" data-n="rules" /></Rise>
-    <ol>{rules(habit).map(([t, x], i) => <Rise as="li" key={i}><i className="knot" data-k="go" data-n={'r' + i} /><span className="no" aria-hidden="true">0{i + 1}</span><Scene n={(habit === 'soda' ? ['near', 'swap', 'tell'] : ['away', 'ease', 'tell'])[i]} /><div><h3>{t}</h3><p>{x}</p></div></Rise>)}</ol>
-  </section>;
-}
-
 /* ---------- recovery path ---------- */
 export function Path({ habit, plan, now }) {
   const list = stagesFor(habit), at = stageNow(habit, plan, now), soon = plan && now < quitAt(plan);
@@ -206,28 +169,13 @@ export function Path({ habit, plan, now }) {
   </section>;
 }
 
-/* ---------- questions ---------- */
-export function Faq() {
-  const [at, set] = useState(-1);
-  return <section className="faq" id="faq" aria-labelledby="faqTitle">
-    <Rise className="faq-head"><h2 id="faqTitle">أسئلة تجي على بالك<i className="knot side phone-only" data-k="go" data-n="faq" /></h2><AskArt open={at >= 0} /></Rise>
-    <div className="faq-list">
-      <i className="knot wide-only" data-k="go" data-n="faqTop" />
-      {FAQ.map(([q, a], i) => <Rise key={i} className="qa" data-open={at === i ? 1 : 0}>
-        <h3><button type="button" aria-expanded={at === i} aria-controls={'a' + i} id={'q' + i} onClick={() => set(at === i ? -1 : i)}><span>{q}</span><Icon n="down" /></button></h3>
-        <div className="fold" id={'a' + i} role="region" aria-labelledby={'q' + i}><div><p>{a}</p></div></div>
-      </Rise>)}
-      <i className="knot out wide-only" data-k="go" data-n="faqOut" data-rest="0" />
-    </div>
-  </section>;
-}
-
-export function Foot() {
+export function Foot({ hop }) {
   return <footer className="foot">
     <i className="knot" data-k="go" data-n="end" />
     <Rise as="p" className="promise">بياناتك محفوظة في جهازك، وما ننقلها إلا لو سجلت دخول عشان تحفظها في حسابك</Rise>
     <Rise as="p">أداة دعم سلوكي مبنية على معلومات منظمة الصحة العالمية وهيئة الصحة البريطانية، ولا تغني عن الطبيب أو عيادة الإقلاع عن التدخين</Rise>
     <Rise as="p" className="by"><span>تصميم: عبدالله الخنبشي</span><i aria-hidden="true"> | </i><span>فكرة وإشراف: عبدالإله جبريل</span></Rise>
+    <Suggest hop={hop} />
     <Land />
   </footer>;
 }

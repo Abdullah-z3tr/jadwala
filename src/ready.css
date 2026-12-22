@@ -1,0 +1,48 @@
+/* get ready: three real things on one table, and a list where each one is done with a tap */
+.ready{padding-top:calc(var(--bar) + 50px);padding-bottom:72px;display:grid;align-content:start}
+.ready-stage{margin:6px calc(-1*var(--in)) 0 calc(-1*var(--out))}
+.ready-table{--tall:clamp(200px,30svh,270px);position:relative;height:var(--tall)}
+.thing{position:absolute;left:50%;bottom:0;height:var(--tall);aspect-ratio:var(--r,1);margin-left:calc(var(--tall)*var(--r,1)/-2);cursor:pointer;transform-origin:50% 84%;
+  transform:translateX(calc(var(--k)*56vw)) scale(.7);opacity:.4;transition:transform .85s var(--out-ease),opacity .6s ease-out}
+.thing[data-t=away]{--r:1.1}.thing[data-t=ease]{--r:.75}.thing[data-t=tell]{--r:.72}
+.thing[data-near="1"]{transform:none;opacity:1}
+.thing canvas{width:100%;height:100%;display:block;-webkit-mask:linear-gradient(to top,#0000,#000 13%);mask:linear-gradient(to top,#0000,#000 13%)}
+.ready-list{margin-top:10px}
+.ready-list li{border-bottom:1.5px solid color-mix(in srgb,var(--sec) 28%,transparent)}
+.ready-list li:last-child{border-bottom:0}
+.ready-list li>.knot{right:calc(var(--lane) - var(--in));top:31px}
+.ready-list h3 button{width:100%;min-height:62px;padding:12px 0;text-align:right;font-weight:600;color:var(--sec);transition:color .3s ease-out}
+.ready-list li[data-open="1"] h3 button,.ready-list li[data-ok="1"] h3 button{color:var(--tx)}
+@media(hover:hover){.ready-list h3 button:hover{color:var(--tx)}}
+.ready-list h3 button:focus-visible{outline-offset:-3px}
+/* the bead sits on the thread and fills when the step is done */
+.ready-bead{position:absolute;top:18px;right:calc(var(--lane) - var(--in) - 13px);width:26px;height:26px;border-radius:50%;background:var(--bg);border:1.8px solid var(--edge-line);display:grid;place-items:center;transition:background-color .35s ease-out,border-color .35s ease-out,transform .5s var(--spring);z-index:1}
+.ready-bead .icon-svg{width:17px;height:17px;color:var(--on-go);stroke-width:2.4;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .45s ease-out}
+li[data-open="1"]>.ready-bead{border-color:var(--go)}
+li[data-ok="1"]>.ready-bead{background:var(--go);border-color:var(--go)}
+li[data-ok="1"]>.ready-bead .icon-svg{stroke-dashoffset:0;transition-delay:.15s}
+.ready-list p{color:var(--sec);max-width:34em;padding-bottom:4px}
+.ready-list blockquote{position:relative;margin:10px 0 0;padding:12px 16px;border-radius:18px 4px 18px 18px;background:color-mix(in srgb,var(--go) 17%,var(--bg));line-height:1.7;max-width:30em;-webkit-user-select:text;user-select:text}
+.ready-two{display:grid}
+.ready-two>div{grid-area:1/1;transition:opacity .35s ease-out,transform .45s var(--out-ease),visibility .35s}
+.ready-two>div[inert]{opacity:0;visibility:hidden;transform:translateY(6px)}
+.ready-act{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:14px 0 20px}
+.ready-act .primary{min-height:50px;font-size:1rem;padding:8px 24px}
+.ready-act .quiet:first-child{margin-right:-10px}
+.ready-end{padding-top:18px}
+@media(min-width:860px){
+  .ready{grid-template-columns:minmax(0,1fr) minmax(0,1.36fr);grid-template-rows:auto auto 1fr;column-gap:clamp(40px,5vw,84px);padding-top:max(150px,23svh);padding-bottom:110px}
+  .ready-head,.ready-list,.ready-end{grid-column:1}
+  .ready-stage{grid-column:2;grid-row:1/span 3;align-self:start;margin:10px 0 0}
+  .ready-table{--tall:clamp(300px,50svh,460px);--gap:min(15.2vw,218px)}
+  /* on one table together they keep their real sizes: a box is bigger than a glass */
+  .thing{transform:translateX(calc((1 - var(--i))*var(--gap))) scale(calc(var(--b)*.94));opacity:.62}
+  .thing[data-t=away]{--b:1}.thing[data-t=ease]{--b:.68}.thing[data-t=tell]{--b:.72}
+  .thing[data-near="1"]{transform:translateX(calc((1 - var(--i))*var(--gap))) scale(calc(var(--b)*1.05));opacity:1;z-index:2}
+  .thing[data-done="1"]{opacity:1}
+  .ready-list{margin-top:22px}
+  .ready .side{right:-40px;top:.72em}
+  .ready-list li>.knot{right:-40px}
+  .ready-bead{right:-53px}
+}
+@media(prefers-reduced-motion:reduce){.thing{transition:opacity .2s linear}.ready-bead .icon-svg{transition:none}}

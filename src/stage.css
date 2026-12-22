@@ -1,0 +1,31 @@
+/* the habit, as a real thing on a table, and the shelf the five of them stand on */
+.stage-box{position:relative;height:clamp(300px,50svh,440px);margin-top:2px}
+.calc h2{z-index:3}
+.stage-pic{position:absolute;inset:auto 0 0;margin-inline:auto;height:86%;aspect-ratio:5/6;will-change:transform;-webkit-mask:linear-gradient(to top,#0000,#000 8%);mask:linear-gradient(to top,#0000,#000 8%)}
+.stage-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-select:none;user-select:none}
+.stage-pic .coming{animation:coming .75s var(--out-ease) .1s backwards}
+.stage-pic .leaving{animation:leaving .38s cubic-bezier(.5,0,.9,.5) both}
+/* the air above it: the smoke may climb past the box */
+.stage-box canvas{position:absolute;inset:-120px 0 0;width:100%;height:calc(100% + 120px);pointer-events:none;-webkit-mask:linear-gradient(#0000,#000 150px);mask:linear-gradient(#0000,#000 150px)}
+.shelf{display:grid;grid-template-columns:repeat(5,1fr);margin:14px -4px 0}
+.shelf .pick{position:relative;border:0;border-radius:0;background:none;padding:12px 1px 6px;min-height:112px;display:grid;justify-items:center;align-content:start;color:var(--sec);font-size:.92rem;line-height:1.35;font-weight:400;transform:none}
+.shelf .pick>span:last-child{padding-top:10px;transition:color .3s ease-out;text-wrap:balance}
+.shelf-art{display:flex;align-items:flex-end;justify-content:center;width:100%;height:70px;box-shadow:0 1.5px 0 var(--edge-line)}
+.shelf-art img{display:block;width:auto;height:var(--h,60px);max-width:88%;object-fit:contain;object-position:bottom;transform-origin:50% 100%;transition:transform .5s var(--spring),opacity .35s ease-out,filter .35s ease-out;opacity:.72;filter:saturate(.75)}
+.shelf-art[data-h=cig]{--h:54px}.shelf-art[data-h=vape]{--h:58px}.shelf-art[data-h=shisha]{--h:69px}.shelf-art[data-h=dzrt]{--h:44px}.shelf-art[data-h=soda]{--h:52px}
+@media(hover:hover){.shelf .pick:hover .shelf-art img{opacity:1;filter:none;transform:translateY(-3px)}}
+.shelf .pick::after{content:"";position:absolute;top:81px;left:22%;right:22%;height:3px;border-radius:3px;background:var(--go);transform:scaleX(0);transition:transform .45s var(--out-ease)}
+.shelf .pick[aria-checked=true]{background:none;color:var(--tx);font-weight:600}
+.shelf .pick[aria-checked=true]::after{transform:none}
+.shelf .pick[aria-checked=true] .shelf-art img{opacity:1;filter:none;transform:translateY(-6px) scale(1.12)}
+@keyframes coming{from{opacity:0;transform:translateX(-46px) scale(.94)}}
+@keyframes leaving{to{opacity:0;transform:translateX(38px) scale(.96)}}
+@media(min-width:860px){
+  .stage-box{height:clamp(320px,52svh,560px)}
+  .shelf{margin:18px 0 0}
+  .shelf .pick{font-size:1rem;min-height:128px}
+  .shelf-art{height:84px}
+  .shelf-art[data-h=cig]{--h:66px}.shelf-art[data-h=vape]{--h:70px}.shelf-art[data-h=shisha]{--h:83px}.shelf-art[data-h=dzrt]{--h:54px}.shelf-art[data-h=soda]{--h:64px}
+  .shelf .pick::after{top:95px}
+}
+@media(prefers-reduced-motion:reduce){.stage-pic .coming{animation-name:show!important}.stage-pic .leaving{display:none}.shelf .pick .shelf-art img{transform:none!important}}
