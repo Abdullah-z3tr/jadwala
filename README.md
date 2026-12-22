@@ -12,15 +12,26 @@
 
 - **تعرف كم تكلفك العادة.** تحط مصروفك اليومي، ويطلع لك كم يصير في الشهر والسنة ولين 20 سنة، ووش تقدر تسوي بالمبلغ.
 - **تختار طريقتك.** توقف مرة وحدة، أو تنزل شوي شوي لين الصفر ومعك حدّ لكل يوم.
-- **تلقى بديل وقت الرغبة.** تضغط «جاتني رغبة الحين» وتقول وش السبب، ويعطيك شي تسويه على طول. لكل سبب 6 بدائل.
-- **تشوف تقدمك.** أيام التزامك، وكم وفّرت، وكم رغبة هزمتها، وكم باقي على هدفك.
+- **تلقى بديل وقت الرغبة.** تضغط الزر الأحمر «جاتني رغبة»، ويمشي معك لين تعدّي: تتنفس معه، أو تشغل نفسك، أو تلعب، أو تكلّم صاحبك.
+- **تشوف تقدمك.** كل يوم تلتزمه حجر، وكل أسبوع رجم. ومعها أيام التزامك، وكم وفّرت، وكم رغبة هزمتها، وكم باقي على هدفك.
 - **الزلّة ما تضيّع تعبك.** عدّاد الأيام المتتالية يبدأ من جديد، ومبلغك ومجموع أيامك يبقون.
 - **تعرف وش يصير في جسمك** بعد ما توقف التدخين، من أول 20 دقيقة لين سنة.
 - **خصوصيتك محفوظة.** ما تحتاج حساب، وبياناتك تبقى في جهازك. ولو تبي خطتك في أكثر من جهاز، تقدر تسجل دخول بإيميلك وتحفظها، وتحذف حسابك متى ما تبي.
 
-## جديد: حساب يحفظ خطتك
+## وش الجديد؟
 
-فعّلنا قاعدة بيانات للموقع، والحين **أي أحد يقدر يسجل دخوله** ويحفظ خطته في حسابه.
+- **شرح متحرك للموقع:** اضغط على كلمة «جدولة» فوق.
+- **6 شخصيات** تختار منها، وتطالع مكان الماوس أو ضغطتك.
+- **«جهّز نفسك»:** ثلاث أشياء تسويها مرة وحدة قبل ما تبدأ.
+- **لعبة «عدّها»:** تنط فوق الرغبات، وتشغل يدك لين تعدّي.
+- **«صح ولا غلط؟»:** كلام نسمعه كل يوم، وكل جواب تحته مصدره.
+- **وضع العرض:** لو تبي تشرح الموقع قدام الناس. الكلام يكبر، وتتنقل بالأسهم، وفي الأخير رمز يفتح الموقع بالجوال.
+- **صورة تشاركها:** أيامك ومبلغك، بدون اسمك ولا نوع العادة.
+- **خانة اقتراحات** آخر الصفحة، بدون تسجيل دخول.
+
+## حساب يحفظ خطتك
+
+**أي أحد يقدر يسجل دخوله** ويحفظ خطته في حسابه.
 
 - **الدخول برمز على الإيميل.** تكتب إيميلك، ويوصلك رمز تدخل فيه، بدون كلمة سر.
 - **خطتك معك في أي جهاز.** أيامك ومبلغك ورغباتك اللي هزمتها تنحفظ في حسابك، وتلقاها لو فتحت الموقع من جوال ثاني أو كمبيوتر.
@@ -33,11 +44,15 @@
 
 | الحاسبة | وين وصلت | وقت الرغبة |
 |:---:|:---:|:---:|
-| <img src="screenshots/calc.png" alt="الحاسبة: 25 ريال في اليوم تصير 9,125 ريال في السنة" width="250"> | <img src="screenshots/plan.png" alt="لوحة الخطة: 13 يوم التزام والمبلغ الموفّر وأيام الأسبوع" width="250"> | <img src="screenshots/crave.png" alt="نافذة الرغبة تقترح المشي دقيقتين" width="250"> |
+| <img src="screenshots/calc.png" alt="الحاسبة: 25 ريال في اليوم تصير 9,125 ريال في السنة" width="250"> | <img src="screenshots/plan.png" alt="جدول الأسبوع بأختام الأيام الملتزم فيها" width="250"> | <img src="screenshots/crave.png" alt="شاشة الرغبة: دائرة تكبر وتصغر مع النفس" width="250"> |
 
-| بداية الخطة | مسار التعافي | شرح الموقع |
+| أنت | صح ولا غلط؟ | لعبة عدّها |
 |:---:|:---:|:---:|
-| <img src="screenshots/start.png" alt="اختيار الترك مرة وحدة أو بالتدريج" width="250"> | <img src="screenshots/path.png" alt="مراحل تحسن الجسم بعد ترك التدخين" width="250"> | <img src="screenshots/explain.png" alt="مشهد متحرك يشرح ختم الأيام" width="250"> |
+| <img src="screenshots/me.png" alt="اسمك وشخصيتك وأرقامك ومتى تجيك الرغبة" width="250"> | <img src="screenshots/quiz.png" alt="سؤال صح ولا غلط: وحدة في اليوم ما تضر" width="250"> | <img src="screenshots/game.png" alt="لعبة تنط فيها فوق الرغبات" width="250"> |
+
+| مسار التعافي | شرح الموقع |
+|:---:|:---:|
+| <img src="screenshots/path.png" alt="مراحل تحسن الجسم بعد ترك التدخين" width="250"> | <img src="screenshots/explain.png" alt="درج ينزل من المبلغ لين الصفر" width="250"> |
 
 وله وضع فاتح:
 
@@ -47,7 +62,7 @@
 
 ## تشغيله على جهازك
 
-الموقع الجاهز في `site/index.html`، افتحه في المتصفح على طول.
+الموقع الجاهز في مجلد `site`. افتح `site/index.html` في المتصفح على طول، وخل مجلد الصور جنبه.
 
 لو تبي تعدّل عليه تحتاج [Node.js](https://nodejs.org):
 
@@ -95,4 +110,4 @@ npm test
 
 ---
 
-**Jadwala** is an Arabic website that helps you cut down or quit one habit: cigarettes, vape, shisha, nicotine pouches or soft drinks. It shows what the habit costs, builds a quit plan and suggests something to do when a craving hits. No account, and your data stays on your device. MIT licensed: keep the copyright notice (Abdullah-z3tr) in any copy. The sounds in `site/sounds` are not covered.
+**Jadwala** is an Arabic website that helps you cut down or quit one habit: cigarettes, vape, shisha, nicotine pouches or soft drinks. It shows what the habit costs, builds a quit plan and suggests something to do when a craving hits. An account is optional, and without one your data stays on your device. MIT licensed: keep the copyright notice (Abdullah-z3tr) in any copy. The sounds in `site/sounds` are not covered.
