@@ -33,7 +33,7 @@ export const tryText = (by, r = Math.random()) => { const list = by ? anyIdea(by
 /* the six people */
 export const FACE = { fahd: 'فهد', turki: 'تركي', saad: 'سعد', majed: 'ماجد', yaser: 'ياسر', saleh: 'صالح' };
 
-/* what a year of it would buy: [price, thing, drawing]. Checked December 2026, sources in docs/4:
+/* what a year of it would buy: [price, thing, drawing]. Checked December 2026, sources in docs/المصادر.md:
    phone 1,400 to 1,900 and 3,799, laptop 4,999, PS5 about 2,800 to 3,030, a year at a gym 2,996, Abha (return flight about 640, room about 250 a night),
    Georgia with flight from 2,500, Istanbul (return flight 1,250 to 2,100, room about 250 a night), domestic Hajj 8,092 to 10,366 before transport, cheapest new car 37,375 */
 const THINGS = [[1650, 'جوال متوسط جديد', 'phone'], [1900, 'سفرة لأبها مع الأصدقاء', 'peaks'], [3000, 'اشتراك نادي لسنة كاملة', 'weights'], [3030, 'بلايستيشن 5 جديد', 'game'], [3300, 'سفرة لجورجيا مع الأصدقاء', 'plane'], [3790, 'جوال جديد من الفئة العالية', 'phone'],
@@ -103,8 +103,8 @@ export const STAGE = {
   w2: ['بعد 2 إلى 12 أسبوع', 'الدورة الدموية ووظائف الرئة تتحسن.'], mo1: ['بعد 1 إلى 9 شهور', 'الكحة وضيق النفس يقلّون.'], y1: ['بعد سنة', 'خطر أمراض القلب ينزل للنص تقريباً.'],
 };
 
-/* sources: cochrane.org/CD013183, NHS withdrawal page, NHS and WHO on vaping (links in docs/4) */
-/* «صح ولا غلط؟»: sayings people repeat, each with the page its answer comes from (all listed in docs/4). [saying, true or not, why, source, page] */
+/* sources: cochrane.org/CD013183, NHS withdrawal page, NHS and WHO on vaping (links in docs/المصادر.md) */
+/* «صح ولا غلط؟»: sayings people repeat, each with the page its answer comes from (all listed in docs/المصادر.md). [saying, true or not, why, source, page] */
 const CDC = 'مركز مكافحة الأمراض الأمريكي', NHS = 'هيئة الصحة البريطانية', WHO = 'منظمة الصحة العالمية', COCHRANE = 'مراجعات كوكرين', BMJ = 'المجلة الطبية البريطانية';
 const SAID = {
   one: ['وحدة في اليوم ما تضر.', 0, 'مراجعة 141 دراسة لقت إن زيادة خطر القلب على الرجّال اللي يدخن وحدة قريبة من نص اللي على مدخن علبة كاملة.', BMJ, 'https://www.bmj.com/content/360/bmj.j5855'],
@@ -114,7 +114,7 @@ const SAID = {
   vapour: ['اللي يطلع من الفيب بخار موية بس.', 0, 'ممكن يكون فيه نيكوتين ومواد تسبب السرطان ومعادن مثل النيكل والرصاص، وتوصل عمق الرئة.', CDC, 'https://www.cdc.gov/tobacco/e-cigarettes/about.html'],
   less: ['الفيب أخف ضرر من السجائر.', 1, 'ضرره أقل، بس ما يخلو منه. ولو ما تدخن أصلاً، لا تبدأ فيه.', NHS, 'https://www.nhs.uk/better-health/quit-smoking/ready-to-quit-smoking/vaping-to-quit-smoking/vaping-myths-and-the-facts/'],
   young: ['المراهق يتحمّل النيكوتين أحسن من الكبير.', 0, 'بالعكس، مخ المراهق لسا ينمو، والنيكوتين يضر هالنمو.', CDC, 'https://www.cdc.gov/tobacco/e-cigarettes/about.html'],
-  taper: ['تقدر تترك الفيب شوي شوي.', 1, 'نزّل تركيز النيكوتين وباعد بين المرات. ولو كنت تدخن قبله، خفف وأنت واثق إنك ما ترجع للسجائر.', NHS, 'https://www.nhs.uk/better-health/quit-smoking/vaping-to-quit-smoking/'],
+  taper: ['تقدر تترك الفيب شوي شوي.', 1, 'نزّل تركيز النيكوتين وباعد بين المرات. ولو كنت تدخن قبله، خفف وأنت واثق إنك ما ترجع للسجائر.', NHS, 'https://www.nhs.uk/better-health/quit-smoking/ready-to-quit-smoking/vaping-to-quit-smoking/how-to-quit-vaping/'],
   hour: ['جلسة شيشة أخف من سيجارة.', 0, 'في ساعة وحدة تسحب حول 90 لتر دخان. السيجارة كلها نص لتر تقريباً.', CDC, 'https://www.cdc.gov/tobacco/other-tobacco-products/hookahs.html'],
   near: ['اللي جالس معهم وما يشيّش ممكن يضره دخانها.', 1, 'دخان الجلسة يجي من المعسل ومن الفحم مع بعض، والاثنين فيهم مواد تضر.', CDC, 'https://www.cdc.gov/tobacco/other-tobacco-products/hookahs.html'],
   water: ['موية الشيشة تنظّف الدخان.', 0, 'حتى بعد ما يمر الدخان على الموية، تبقى فيه مواد سامة بنسبة عالية.', CDC, 'https://www.cdc.gov/tobacco/other-tobacco-products/hookahs.html'],
