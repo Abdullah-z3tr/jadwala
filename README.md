@@ -106,6 +106,8 @@ npm test
 - **تصميم وتطوير:** عبدالله الخنبشي
 - **فكرة وإشراف:** عبدالإله جبريل
 
+**أعمالي الثانية:** [لا تفتح](https://github.com/Abdullah-z3tr/la-taftah) · [مقاطع المدرسة](https://github.com/Abdullah-z3tr/school-videos)
+
 </div>
 
 ---
